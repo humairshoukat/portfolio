@@ -38,10 +38,10 @@ export function TopBar({
 
           <span
             aria-hidden="true"
-            className="hidden h-4 w-px bg-[#27272A] sm:inline-block"
+            className="hidden h-4 w-px bg-[#27272A] md:inline-block"
           />
 
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="hidden items-center gap-2 md:flex">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#10B981] opacity-60" />
               <span className="relative inline-flex h-2 w-2 rounded-full bg-[#10B981]" />
