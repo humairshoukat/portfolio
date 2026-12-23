@@ -118,7 +118,7 @@ export const profile: ProfileData = {
     {
       id: "invotyx-se1",
       company: "Invotyx",
-      role: "Software Engineer",
+      role: "Software Engineer I",
       period: "Jan 2024 – Jun 2025",
       location: "Islamabad, Pakistan",
       isCurrent: false,
@@ -131,7 +131,7 @@ export const profile: ProfileData = {
     {
       id: "upwork-freelance",
       company: "Upwork",
-      role: "Software Engineer (Freelance/Part-time)",
+      role: "Software Engineer (Freelance)",
       period: "Jul 2024 – Jun 2026",
       location: "Remote",
       isCurrent: false,
@@ -243,7 +243,7 @@ export const profile: ProfileData = {
     },
     {
       slug: "vpn-express-ai",
-      title: "VPN Express AI Security",
+      title: "VPN Express",
       context: "Invotyx · Software Engineer II",
       tagline:
         "Autonomous AI security agent for natural-language tunnel routing plus real-time mobile phishing & malware scanning.",
@@ -267,7 +267,7 @@ export const profile: ProfileData = {
     {
       slug: "dentyx",
       title: "Dentyx",
-      context: "Invotyx · Software Engineer",
+      context: "Invotyx · Software Engineer I",
       tagline:
         "Real-time voice transcription and asynchronous LLM pipeline for compliant clinical dental documentation.",
       tags: ["llm-pipeline", "full-stack", "healthtech"],
@@ -293,7 +293,7 @@ export const profile: ProfileData = {
     {
       slug: "formatic",
       title: "Formatic",
-      context: "Invotyx · Software Engineer",
+      context: "Invotyx · Software Engineer I",
       tagline:
         "AI task management engine with automated prioritization and two-way Google Workspace & Kanban synchronization.",
       tags: ["ai-agents", "full-stack", "llm-pipeline"],
@@ -320,32 +320,6 @@ export const profile: ProfileData = {
         "                          |",
         "                          v",
         "         [ Interactive Kanban Boards ]",
-      ].join("\n"),
-    },
-    {
-      slug: "aghaaz",
-      title: "Aghaaz",
-      context: "NUML · Final Year Project",
-      tagline:
-        "LLM-driven conversational career counselor and semantic matching pipeline for dynamic learning roadmaps.",
-      tags: ["llm-pipeline", "ai-agents", "full-stack"],
-      keyMetric: "-50% student career planning time",
-      techStack: ["Python", "LLMs", "RAG", "VectorDBs", "React", "PostgreSQL"],
-      isPrivate: true,
-      description:
-        "Final Year Project at NUML. Engineered an LLM-driven conversational career counselor and semantic matching pipeline that generates dynamic learning roadmaps and curates industry mentors, courses, and communities—cutting student career planning time by 50%.",
-      architectureDiagram: [
-        "          [ Student Goals & Background ]",
-        "                        |",
-        "                        v",
-        "      [ Conversational LLM Career Counselor ]",
-        "                        |",
-        "                        v",
-        "      [ Semantic Matching Pipeline (VectorDB) ]",
-        "         +--------------+--------------+",
-        "         |              |              |",
-        "         v              v              v",
-        "    [ Roadmaps ]   [ Mentors ]   [ Courses & Communities ]",
       ].join("\n"),
     },
   ],

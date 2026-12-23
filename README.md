@@ -1,49 +1,34 @@
 # Humair Shoukat — Agent-Native Developer Portfolio
 
-Minimalist, dark-mode, terminal-inspired developer portfolio for **Humair Shoukat** (Full-Stack & Applied AI Engineer), built natively for **humans**, **CLI tools (`curl`)**, and **AI agents / LLMs**.
+Minimalist, dark-mode, terminal-inspired developer portfolio, built natively for humans and AI agents / LLMs.
 
-Every human view, Markdown file, ANSI terminal card, structured JSON response, `JSON-LD` graph, and read-only MCP tool pulls from a single typed source of truth ([`src/data/profile.ts`](src/data/profile.ts)) so human and machine representations never drift out of sync.
+Built for **Humair Shoukat** (Full-Stack & Applied AI Engineer). Every human view, individual project page, Markdown dossier, search index, structured JSON response, `JSON-LD` graph, and read-only MCP tool/resource/prompt pulls from a single typed source of truth ([`src/data/profile.ts`](src/data/profile.ts)) so human and machine representations never drift out of sync.
 
 ## Features
 
-- **Dual-Reality HUD UI (`[ HUMAN ]` ↔ `[ AGENT ]`):** Server-rendered dark HUD interface with instant switching to the raw `/llms-full.txt` Markdown dossier, token estimate, and one-click **Copy Context for LLM**.
-- **Interactive Architecture Drawer:** Click any project card to inspect full system details, live deployment links, and monospace ASCII architecture flow diagrams.
-- **Content Negotiation (`src/middleware.ts`):**
-  - `curl <url>` → returns an 80-column ANSI-colored terminal resume (`/api/cli`).
-  - `curl -H "Accept: text/markdown" <url>` (or `Accept: text/plain`) → returns clean raw Markdown (`/llms-full.txt`).
-  - Browsers (`Accept: text/html`) → receive the full SSR portfolio with embedded Schema.org `JSON-LD` (`Person` + `SoftwareSourceCode`).
-- **Read-Only MCP Server (`/api/mcp`):** JSON-RPC 2.0 endpoint exposing `get_profile`, `list_projects`, `get_project_details`, `get_experience`, and `get_contact`.
+- **Dual-Reality UI (`Human` ↔ `Agent`):** Minimalist editorial dark-mode interface with an interactive `(01) query` widget, `⌘K` / `/` Command & Search Palette, and an Agent Inspector for `/llms-full.txt`, `/llms.txt`, `/api/profile.json`, and live MCP & Search testing.
+- **Individual Project Specs & Quick Drawer (`/projects/[slug]` & `/projects/[slug].md`):** Every deployed system has a statically generated SSR detail page with ASCII architecture flow diagrams, prev/next navigation, JSON-LD, and a clean Markdown mirror.
+- **Unified Search (`/api/search?q=...` + MCP `search_portfolio` + `⌘K`):** Full-text ranked search across projects, experience, skills, education, and achievements — returning JSON or Markdown (`Accept: text/markdown`).
+- **Content Negotiation & Discovery (`src/middleware.ts`):**
+  - `Accept: text/markdown` on `/` or `/projects/<slug>` → returns clean raw Markdown with `x-markdown-tokens`.
+  - `Accept: application/json` on `/` or `/projects/<slug>` → returns structured JSON.
+  - RFC 8288 `Link` discovery headers, `robots.txt` welcoming AI crawlers, `sitemap.xml`, `/.well-known/mcp/server-card.json`, and RFC 9727 `/.well-known/api-catalog`.
+- **Read-Only MCP Server (`/api/mcp`):** Streamable HTTP JSON-RPC 2.0 endpoint supporting tools (`get_profile`, `search_portfolio`, `list_projects`, `get_project_details`, `get_experience`, `get_contact`), resources (`portfolio://...`), and prompts (`summarize_candidate`, `evaluate_role_fit`).
 
 ## Machine-Readable Endpoints
 
 | Endpoint | Method | Content-Type | Description |
 | --- | --- | --- | --- |
-| `/` | `GET` | Negotiated | SSR UI (browser), ANSI CLI (`curl`), or Markdown (`Accept: text/markdown`) |
-| `/llms.txt` | `GET` | `text/plain; charset=utf-8` | Concise `llmstxt.org` index |
+| `/` | `GET` | Negotiated | SSR UI (humans), Markdown (`Accept: text/markdown`), or JSON (`Accept: application/json`) |
+| `/projects/[slug]` | `GET` | Negotiated | Individual SSR project spec (or Markdown via `Accept: text/markdown` / `.md`) |
+| `/llms.txt` | `GET` | `text/plain; charset=utf-8` | Concise `llmstxt.org` navigation index |
 | `/llms-full.txt` | `GET` | `text/markdown; charset=utf-8` | Complete Markdown dossier with ASCII architecture diagrams |
+| `/api/search?q=<term>` | `GET` | `application/json` / `text/markdown` | Full-text ranked search across projects, experience, skills, education, and achievements |
 | `/api/profile.json` | `GET` | `application/json` | Full structured JSON payload |
-| `/api/cli` | `GET` | `text/plain; charset=utf-8` | 80-column box-drawn ANSI terminal resume |
 | `/api/mcp` | `POST` | `application/json` | Read-only MCP JSON-RPC 2.0 server (`GET` returns discovery metadata) |
-
-### Quick CLI & MCP Examples
-
-```bash
-# ANSI terminal resume
-curl http://localhost:3000
-
-# Raw Markdown dossier for LLMs
-curl -H "Accept: text/markdown" http://localhost:3000
-
-# List available MCP tools
-curl -X POST http://localhost:3000/api/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
-
-# Inspect a specific project via MCP
-curl -X POST http://localhost:3000/api/mcp \
-  -H "Content-Type: application/json" \
-  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_project_details","arguments":{"slug":"omnia-sts"}}}'
-```
+| `/.well-known/mcp/server-card.json` | `GET` | `application/json` | MCP Server Card discovery manifest |
+| `/.well-known/api-catalog` | `GET` | `application/linkset+json` | RFC 9727 API catalog linkset |
+| `/robots.txt` & `/sitemap.xml` | `GET` | `text/plain` / `application/xml` | AI-friendly crawler rules & full URL sitemap |
 
 ## Tech Stack
 

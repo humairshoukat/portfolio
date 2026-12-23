@@ -149,8 +149,10 @@ export default function OpenGraphImage() {
           }}
         >
           <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span style={{ color: "#10B981" }}>$</span>
-            <span style={{ color: "#FAFAFA" }}>curl {siteUrl}</span>
+            <span style={{ color: "#10B981" }}>&gt;_</span>
+            <span style={{ color: "#FAFAFA" }}>
+              {siteUrl.replace(/^https?:\/\//, "")}
+            </span>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 18, color: "#A1A1AA", fontSize: 18 }}>
             <span>/llms.txt</span>

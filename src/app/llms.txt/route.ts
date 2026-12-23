@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getSiteUrl } from "@/data/profile";
-import { formatLlmsTxt } from "@/lib/formatters";
+import { estimateTokens, formatLlmsTxt } from "@/lib/formatters";
 
 const CORS_HEADERS = {
   "Access-Control-Allow-Origin": "*",
@@ -14,6 +14,7 @@ export async function GET() {
     status: 200,
     headers: {
       "Content-Type": "text/plain; charset=utf-8",
+      "x-markdown-tokens": String(estimateTokens(body)),
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       ...CORS_HEADERS,
     },

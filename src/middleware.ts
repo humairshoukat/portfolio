@@ -1,38 +1,90 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const CLI_USER_AGENT_PATTERN = /curl|wget|httpie|fetch/i;
+const ROOT_DISCOVERY_LINKS = [
+  '</llms.txt>; rel="describedby"; type="text/plain"',
+  '</llms-full.txt>; rel="alternate"; type="text/markdown"',
+  '</api/profile.json>; rel="alternate"; type="application/json"',
+  '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
+  '</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
+].join(", ");
 
 export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
   const accept = (request.headers.get("accept") ?? "").toLowerCase();
-  const userAgent = request.headers.get("user-agent") ?? "";
 
-  // Explicit Markdown / plain-text negotiation takes precedence over CLI User-Agent
-  // so `curl -H "Accept: text/markdown" <url>` returns clean Markdown.
   const wantsMarkdown =
     accept.includes("text/markdown") ||
     (accept.includes("text/plain") && !accept.includes("text/html"));
 
-  if (wantsMarkdown) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/llms-full.txt";
-    const response = NextResponse.rewrite(url);
-    response.headers.set("Vary", "Accept, User-Agent");
+  const wantsJson =
+    accept.includes("application/json") &&
+    !accept.includes("text/html") &&
+    !accept.includes("text/markdown");
+
+  // Individual project routes: /projects/:slug and /projects/:slug.md
+  if (pathname.startsWith("/projects/")) {
+    const rawSegment = pathname.slice("/projects/".length).replace(/\/+$/, "");
+    if (rawSegment && !rawSegment.includes("/")) {
+      const isMdExtension = rawSegment.toLowerCase().endsWith(".md");
+      const slug = isMdExtension ? rawSegment.slice(0, -3) : rawSegment;
+
+      if (isMdExtension || wantsMarkdown) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/api/projects/${slug}`;
+        const response = NextResponse.rewrite(url);
+        response.headers.set("Vary", "Accept");
+        response.headers.set("Link", ROOT_DISCOVERY_LINKS);
+        return response;
+      }
+
+      if (wantsJson) {
+        const url = request.nextUrl.clone();
+        url.pathname = `/api/projects/${slug}`;
+        url.searchParams.set("format", "json");
+        const response = NextResponse.rewrite(url);
+        response.headers.set("Vary", "Accept");
+        return response;
+      }
+
+      const response = NextResponse.next();
+      response.headers.set("Vary", "Accept");
+      response.headers.set(
+        "Link",
+        `</projects/${slug}.md>; rel="alternate"; type="text/markdown", ${ROOT_DISCOVERY_LINKS}`
+      );
+      return response;
+    }
+  }
+
+  // Root route content negotiation (Humans -> HTML, AI Agents -> Markdown or JSON)
+  if (pathname === "/") {
+    if (wantsMarkdown) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/llms-full.txt";
+      const response = NextResponse.rewrite(url);
+      response.headers.set("Vary", "Accept");
+      response.headers.set("Link", ROOT_DISCOVERY_LINKS);
+      return response;
+    }
+
+    if (wantsJson) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/api/profile.json";
+      const response = NextResponse.rewrite(url);
+      response.headers.set("Vary", "Accept");
+      response.headers.set("Link", ROOT_DISCOVERY_LINKS);
+      return response;
+    }
+
+    const response = NextResponse.next();
+    response.headers.set("Vary", "Accept");
+    response.headers.set("Link", ROOT_DISCOVERY_LINKS);
     return response;
   }
 
-  if (CLI_USER_AGENT_PATTERN.test(userAgent)) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/api/cli";
-    const response = NextResponse.rewrite(url);
-    response.headers.set("Vary", "Accept, User-Agent");
-    return response;
-  }
-
-  const response = NextResponse.next();
-  response.headers.set("Vary", "Accept, User-Agent");
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/"],
+  matcher: ["/", "/projects/:path*"],
 };

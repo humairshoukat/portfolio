@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Check, Copy, Lock, X } from "lucide-react";
+import Link from "next/link";
+import { ArrowUpRight, Check, Copy, FileCode2, Lock, X } from "lucide-react";
 import type { ProjectItem } from "@/data/profile";
 
 interface ProjectDrawerProps {
@@ -69,17 +70,17 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
       />
 
       {/* Drawer Panel */}
-      <aside className="animate-slide-in-right relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-[#27272A] bg-[#09090B]">
+      <aside className="animate-slide-in-right relative z-10 flex h-full w-full max-w-2xl flex-col border-l border-white/[0.08] bg-[#0a0a0a]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#27272A] bg-[#111113] px-5 py-3.5">
-          <span className="font-mono text-xs tracking-wider text-[#A1A1AA]">
-            SYSTEM SPEC //{" "}
-            <span className="text-[#10B981]">{project.slug}</span>
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#121212] px-5 py-4">
+          <span className="font-mono text-xs tracking-wider text-[#8f8f8f]">
+            system spec /{" "}
+            <span className="text-[#34d399]">{project.slug}</span>
           </span>
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1 rounded border border-[#27272A] bg-[#09090B] px-2 py-1 font-mono text-xs text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#FAFAFA]"
+            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-2.5 py-1 font-mono text-xs text-[#8f8f8f] transition-colors hover:border-white/[0.25] hover:text-[#ededed]"
             aria-label="Close project specification"
           >
             <span>ESC</span>
@@ -227,11 +228,32 @@ export function ProjectDrawer({ project, onClose }: ProjectDrawerProps) {
         </div>
 
         {/* Footer */}
-        <div className="border-t border-[#27272A] bg-[#111113] px-5 py-3 font-mono text-[11px] text-[#A1A1AA]">
-          MCP Query:{" "}
-          <code className="text-[#FAFAFA]">
-            get_project_details({`{"slug":"${project.slug}"}`})
-          </code>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#27272A] bg-[#111113] px-5 py-3 font-mono text-[11px] text-[#A1A1AA]">
+          <span className="truncate">
+            MCP:{" "}
+            <code className="text-[#FAFAFA]">
+              get_project_details({`{"slug":"${project.slug}"}`})
+            </code>
+          </span>
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href={`/projects/${project.slug}.md`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded border border-[#27272A] bg-[#09090B] px-2 py-1 text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#10B981]"
+            >
+              <FileCode2 className="h-3 w-3" />
+              <span>.md</span>
+            </a>
+            <Link
+              href={`/projects/${project.slug}`}
+              onClick={onClose}
+              className="inline-flex items-center gap-1 rounded border border-[#10B981]/40 bg-[#10B981]/10 px-2.5 py-1 text-[#10B981] transition-colors hover:bg-[#10B981]/20"
+            >
+              <span>Full Page</span>
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          </div>
         </div>
       </aside>
     </div>
