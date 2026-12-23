@@ -46,9 +46,9 @@ export async function GET() {
         anchor: `${base}/api/profile.json`,
         "service-doc": [
           {
-            href: `${base}/llms-full.txt`,
+            href: `${base}/llms.txt`,
             type: "text/markdown",
-            title: "Full Markdown Dossier",
+            title: "Full LLM Markdown Dossier",
           },
         ],
       },

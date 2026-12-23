@@ -10,20 +10,16 @@ import { ScrollProgress } from "@/components/ScrollProgress";
 
 interface PortfolioShellProps {
   profile: ProfileData;
-  markdown: string;
   llmsTxt: string;
   profileJsonString: string;
   tokenCount: number;
-  llmsTxtTokens: number;
 }
 
 export function PortfolioShell({
   profile,
-  markdown,
   llmsTxt,
   profileJsonString,
   tokenCount,
-  llmsTxtTokens,
 }: PortfolioShellProps) {
   const [mode, setMode] = useState<ViewMode>("human");
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
@@ -76,11 +72,9 @@ export function PortfolioShell({
           />
         ) : (
           <AgentView
-            markdown={markdown}
             llmsTxt={llmsTxt}
             profileJsonString={profileJsonString}
             tokenCount={tokenCount}
-            llmsTxtTokens={llmsTxtTokens}
           />
         )}
       </main>

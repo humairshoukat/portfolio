@@ -85,7 +85,7 @@ export const profile: ProfileData = {
     handle: "humair@dev:~$",
     headline: "Full-Stack & Applied AI Engineer",
     location: "Islamabad, PK",
-    availability: "Open to Remote / Relocation",
+    availability: "Open to Remote",
     statusBanner: "ONLINE // OPEN TO ROLES",
     summary:
       "Full-Stack & Applied AI Engineer with 3+ years of experience building production AI pipelines, multi-agent workflows, and scalable web applications for international clients across the US, UK, and Gulf. Proven track record of shipping high-impact systems, LLM applications, MVPs, and AI agents using Python, TypeScript, SQL, and AWS.",

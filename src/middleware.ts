@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 const ROOT_DISCOVERY_LINKS = [
-  '</llms.txt>; rel="describedby"; type="text/plain"',
-  '</llms-full.txt>; rel="alternate"; type="text/markdown"',
+  '</llms.txt>; rel="describedby"; type="text/markdown"',
+  '</llms.txt>; rel="alternate"; type="text/markdown"',
   '</api/profile.json>; rel="alternate"; type="application/json"',
   '</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
   '</.well-known/mcp/server-card.json>; rel="service-desc"; type="application/json"',
@@ -60,7 +60,7 @@ export function middleware(request: NextRequest) {
   if (pathname === "/") {
     if (wantsMarkdown) {
       const url = request.nextUrl.clone();
-      url.pathname = "/llms-full.txt";
+      url.pathname = "/llms.txt";
       const response = NextResponse.rewrite(url);
       response.headers.set("Vary", "Accept");
       response.headers.set("Link", ROOT_DISCOVERY_LINKS);

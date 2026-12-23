@@ -124,7 +124,7 @@ export function searchPortfolio(
           subtitle: `${exp.period} · ${exp.location}`,
           snippet: exp.highlights[0] ?? "",
           url: `${base}/#experience`,
-          markdownUrl: `${base}/llms-full.txt`,
+          markdownUrl: `${base}/llms.txt`,
           score: 10,
           matchedTerms: [],
         });
@@ -140,7 +140,7 @@ export function searchPortfolio(
           subtitle: `${group.items.length} technologies`,
           snippet: group.items.join(", "),
           url: `${base}/#stack`,
-          markdownUrl: `${base}/llms-full.txt`,
+          markdownUrl: `${base}/llms.txt`,
           tags: group.items,
           score: 10,
           matchedTerms: [],
@@ -221,7 +221,7 @@ export function searchPortfolio(
           subtitle: `${exp.period} · ${exp.location}`,
           snippet: bestHighlight,
           url: `${base}/#experience`,
-          markdownUrl: `${base}/llms-full.txt`,
+          markdownUrl: `${base}/llms.txt`,
           score: scored.score,
           matchedTerms: scored.matchedTerms,
         });
@@ -249,7 +249,7 @@ export function searchPortfolio(
           subtitle: `${group.items.length} skills`,
           snippet: group.items.join(" · "),
           url: `${base}/#stack`,
-          markdownUrl: `${base}/llms-full.txt`,
+          markdownUrl: `${base}/llms.txt`,
           tags: group.items,
           score: scored.score,
           matchedTerms: scored.matchedTerms,
@@ -281,7 +281,7 @@ export function searchPortfolio(
         subtitle: `${edu.institution} · CGPA ${edu.cgpa} (${edu.period})`,
         snippet: `FYP: ${edu.finalYearProject.name} — ${edu.finalYearProject.summary}`,
         url: `${base}/#stack`,
-        markdownUrl: `${base}/llms-full.txt`,
+        markdownUrl: `${base}/llms.txt`,
         score: scored.score,
         matchedTerms: scored.matchedTerms,
       });
@@ -310,7 +310,7 @@ export function searchPortfolio(
           subtitle: `${ach.organization} · ${ach.year}`,
           snippet: ach.description,
           url: `${base}/#stack`,
-          markdownUrl: `${base}/llms-full.txt`,
+          markdownUrl: `${base}/llms.txt`,
           score: scored.score,
           matchedTerms: scored.matchedTerms,
         });

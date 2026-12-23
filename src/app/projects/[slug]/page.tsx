@@ -330,10 +330,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   ↗ JSON endpoint
                 </a>
                 <a
-                  href="/llms-full.txt"
+                  href="/llms.txt"
                   className="text-[#8f8f8f] hover:text-[#ededed]"
                 >
-                  ↗ /llms-full.txt
+                  ↗ /llms.txt
                 </a>
               </div>
 

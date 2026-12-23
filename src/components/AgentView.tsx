@@ -3,14 +3,12 @@
 import { useState } from "react";
 import { ArrowUpRight, Check, Copy, Play, Search, Terminal } from "lucide-react";
 
-type AgentTab = "llms-full" | "llms" | "json" | "playground";
+type AgentTab = "llms" | "json" | "playground";
 
 interface AgentViewProps {
-  markdown: string;
   llmsTxt: string;
   profileJsonString: string;
   tokenCount: number;
-  llmsTxtTokens: number;
 }
 
 const MCP_PRESETS = [
@@ -52,13 +50,11 @@ const MCP_PRESETS = [
 ] as const;
 
 export function AgentView({
-  markdown,
   llmsTxt,
   profileJsonString,
   tokenCount,
-  llmsTxtTokens,
 }: AgentViewProps) {
-  const [activeTab, setActiveTab] = useState<AgentTab>("llms-full");
+  const [activeTab, setActiveTab] = useState<AgentTab>("llms");
   const [copied, setCopied] = useState(false);
 
   // Live Playground state
@@ -67,47 +63,38 @@ export function AgentView({
     'POST /api/mcp · tools/call -> search_portfolio("YOLO")'
   );
   const [playgroundOutput, setPlaygroundOutput] = useState<string>(
-    'Click any MCP preset or run a live Search API query above to inspect real JSON responses from this server.'
+    "Click any MCP preset or run a live Search API query above to inspect real JSON responses from this server."
   );
   const [isLoading, setIsLoading] = useState(false);
 
   const activeContent =
-    activeTab === "llms-full"
-      ? markdown
-      : activeTab === "llms"
-        ? llmsTxt
-        : activeTab === "json"
-          ? profileJsonString
-          : playgroundOutput;
+    activeTab === "llms"
+      ? llmsTxt
+      : activeTab === "json"
+        ? profileJsonString
+        : playgroundOutput;
 
   const activeMeta =
-    activeTab === "llms-full"
+    activeTab === "llms"
       ? {
           format: "text/markdown",
-          source: "/llms-full.txt",
+          source: "/llms.txt",
           tokens: tokenCount,
-          rawHref: "/llms-full.txt",
+          rawHref: "/llms.txt",
         }
-      : activeTab === "llms"
+      : activeTab === "json"
         ? {
-            format: "text/plain",
-            source: "/llms.txt",
-            tokens: llmsTxtTokens,
-            rawHref: "/llms.txt",
+            format: "application/json",
+            source: "/api/profile.json",
+            tokens: Math.ceil(profileJsonString.length / 4),
+            rawHref: "/api/profile.json",
           }
-        : activeTab === "json"
-          ? {
-              format: "application/json",
-              source: "/api/profile.json",
-              tokens: Math.ceil(profileJsonString.length / 4),
-              rawHref: "/api/profile.json",
-            }
-          : {
-              format: "application/json",
-              source: "/api/mcp + /api/search",
-              tokens: null,
-              rawHref: "/.well-known/mcp/server-card.json",
-            };
+        : {
+            format: "application/json",
+            source: "/api/mcp + /api/search",
+            tokens: null,
+            rawHref: "/.well-known/mcp/server-card.json",
+          };
 
   const lines = activeContent.split("\n");
 
@@ -140,9 +127,7 @@ export function AgentView({
       const json = await res.json();
       setPlaygroundOutput(JSON.stringify(json, null, 2));
     } catch (error) {
-      setPlaygroundOutput(
-        JSON.stringify({ error: String(error) }, null, 2)
-      );
+      setPlaygroundOutput(JSON.stringify({ error: String(error) }, null, 2));
     } finally {
       setIsLoading(false);
     }
@@ -158,9 +143,7 @@ export function AgentView({
       const json = await res.json();
       setPlaygroundOutput(JSON.stringify(json, null, 2));
     } catch (error) {
-      setPlaygroundOutput(
-        JSON.stringify({ error: String(error) }, null, 2)
-      );
+      setPlaygroundOutput(JSON.stringify({ error: String(error) }, null, 2));
     } finally {
       setIsLoading(false);
     }
@@ -174,7 +157,6 @@ export function AgentView({
           <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:text-xs">
             {(
               [
-                { id: "llms-full", label: "llms-full.txt" },
                 { id: "llms", label: "llms.txt" },
                 { id: "json", label: "profile.json" },
                 { id: "playground", label: "Live MCP & Search" },
@@ -189,8 +171,8 @@ export function AgentView({
                 }}
                 className={`rounded border px-2.5 py-1 transition-colors ${
                   activeTab === tab.id
-                    ? "border-[#10B981]/50 bg-[#10B981]/15 font-medium text-[#10B981]"
-                    : "border-[#27272A] bg-[#09090B] text-[#A1A1AA] hover:border-[#3F3F46] hover:text-[#FAFAFA]"
+                    ? "border-[#34d399]/50 bg-[#34d399]/15 font-medium text-[#34d399]"
+                    : "border-white/[0.12] bg-[#0a0a0a] text-[#8f8f8f] hover:border-white/[0.25] hover:text-[#ededed]"
                 }`}
               >
                 {tab.label}
@@ -198,7 +180,7 @@ export function AgentView({
             ))}
 
             {activeMeta.tokens !== null ? (
-              <span className="hidden rounded border border-[#27272A] bg-[#09090B] px-2 py-1 text-[#A1A1AA] md:inline-block">
+              <span className="hidden rounded border border-white/[0.12] bg-[#0a0a0a] px-2 py-1 text-[#8f8f8f] md:inline-block">
                 ~{activeMeta.tokens.toLocaleString()} tokens
               </span>
             ) : null}
@@ -209,7 +191,7 @@ export function AgentView({
               href={activeMeta.rawHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 rounded border border-[#27272A] bg-[#09090B] px-2.5 py-1.5 font-mono text-[11px] text-[#A1A1AA] transition-colors hover:border-[#3F3F46] hover:text-[#FAFAFA] sm:text-xs"
+              className="inline-flex items-center gap-1 rounded border border-white/[0.12] bg-[#0a0a0a] px-2.5 py-1.5 font-mono text-[11px] text-[#8f8f8f] transition-colors hover:border-white/[0.25] hover:text-[#ededed] sm:text-xs"
             >
               <span>Raw</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
@@ -218,7 +200,7 @@ export function AgentView({
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex items-center gap-1.5 rounded border border-[#10B981]/50 bg-[#10B981]/15 px-3 py-1.5 font-mono text-[11px] font-medium text-[#10B981] transition-colors hover:bg-[#10B981]/25 sm:text-xs"
+              className="inline-flex items-center gap-1.5 rounded border border-[#34d399]/50 bg-[#34d399]/15 px-3 py-1.5 font-mono text-[11px] font-medium text-[#34d399] transition-colors hover:bg-[#34d399]/25 sm:text-xs"
             >
               {copied ? (
                 <>
@@ -239,11 +221,10 @@ export function AgentView({
       {/* Main Inspector Body */}
       <div className="container-x py-8">
         {activeTab === "playground" ? (
-          <div className="mb-4 space-y-4 rounded border border-[#27272A] bg-[#111113] p-4 sm:p-5">
+          <div className="mb-4 space-y-4 rounded-[14px] border border-white/[0.08] bg-[#121212] p-4 sm:p-5">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              {/* Live Search API Tester */}
               <div>
-                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#10B981]">
+                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#34d399]">
                   <Search className="h-3.5 w-3.5" />
                   <span>Test GET /api/search</span>
                 </p>
@@ -253,12 +234,12 @@ export function AgentView({
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="e.g. YOLO, RAG, FastAPI, healthtech..."
-                    className="flex-1 rounded border border-[#27272A] bg-[#09090B] px-3 py-1.5 font-mono text-xs text-[#FAFAFA] placeholder:text-[#71717A] focus:border-[#10B981] focus:outline-none"
+                    className="flex-1 rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-3 py-1.5 font-mono text-xs text-[#ededed] placeholder:text-[#8f8f8f] focus:border-[#34d399] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 rounded border border-[#10B981]/50 bg-[#10B981]/15 px-3 py-1.5 font-mono text-xs font-medium text-[#10B981] hover:bg-[#10B981]/25 disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/50 bg-[#34d399]/15 px-3 py-1.5 font-mono text-xs font-medium text-[#34d399] hover:bg-[#34d399]/25 disabled:opacity-50"
                   >
                     <Play className="h-3 w-3" />
                     <span>Query</span>
@@ -266,9 +247,8 @@ export function AgentView({
                 </form>
               </div>
 
-              {/* Live MCP JSON-RPC Tester */}
               <div>
-                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#10B981]">
+                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#34d399]">
                   <Terminal className="h-3.5 w-3.5" />
                   <span>Test POST /api/mcp (JSON-RPC 2.0)</span>
                 </p>
@@ -279,7 +259,7 @@ export function AgentView({
                       type="button"
                       disabled={isLoading}
                       onClick={() => void runMcpPreset(preset)}
-                      className="rounded border border-[#27272A] bg-[#09090B] px-2.5 py-1 font-mono text-[11px] text-[#A1A1AA] transition-colors hover:border-[#10B981]/50 hover:text-[#10B981] disabled:opacity-50"
+                      className="rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-2.5 py-1 font-mono text-[11px] text-[#8f8f8f] transition-colors hover:border-[#34d399]/50 hover:text-[#34d399] disabled:opacity-50"
                     >
                       {preset.label}
                     </button>
@@ -290,13 +270,13 @@ export function AgentView({
           </div>
         ) : null}
 
-        <div className="terminal-card overflow-hidden rounded border border-[#27272A] bg-[#111113]">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#27272A] bg-[#0D0D10] px-4 py-2 font-mono text-[11px] text-[#A1A1AA]">
+        <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0e0e10] px-4 py-2.5 font-mono text-[11px] text-[#8f8f8f]">
             <span>
               {activeTab === "playground" ? playgroundLabel : activeMeta.source}
             </span>
             <div className="flex items-center gap-3">
-              <span className="text-[#10B981]">{activeMeta.format}</span>
+              <span className="text-[#34d399]">{activeMeta.format}</span>
               <span>{isLoading ? "loading..." : `${lines.length} lines`}</span>
             </div>
           </div>
@@ -305,29 +285,27 @@ export function AgentView({
             <pre className="font-mono text-xs leading-6 sm:text-[13px]">
               <code>
                 {lines.map((line, index) => {
-                  let lineClass = "text-[#D4D4D8]";
-                  if (activeTab === "llms-full" || activeTab === "llms") {
+                  let lineClass = "text-[#d4d4d8]";
+                  if (activeTab === "llms") {
                     if (line.startsWith("# ")) {
-                      lineClass = "font-semibold text-[#FAFAFA]";
+                      lineClass = "font-semibold text-[#ededed]";
                     } else if (
                       line.startsWith("## ") ||
                       line.startsWith("### ")
                     ) {
-                      lineClass = "font-semibold text-[#10B981]";
+                      lineClass = "font-semibold text-[#34d399]";
                     } else if (line.startsWith("```")) {
-                      lineClass = "text-[#71717A]";
+                      lineClass = "text-[#71717a]";
                     } else if (line.startsWith("*") && line.endsWith("*")) {
-                      lineClass = "text-[#A1A1AA]";
+                      lineClass = "text-[#8f8f8f]";
                     }
-                  } else if (line.trim().startsWith('"')) {
-                    lineClass = "text-[#D4D4D8]";
                   }
 
                   return (
                     <div key={index} className="flex">
                       <span
                         aria-hidden="true"
-                        className="mr-5 w-8 shrink-0 select-none text-right text-[#52525B]"
+                        className="mr-5 w-8 shrink-0 select-none text-right text-[#52525b]"
                       >
                         {index + 1}
                       </span>

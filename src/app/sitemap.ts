@@ -18,12 +18,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.9,
     },
-    {
-      url: `${siteUrl}/llms-full.txt`,
-      lastModified,
-      changeFrequency: "weekly",
-      priority: 0.9,
-    },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = profile.projects.flatMap(

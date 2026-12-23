@@ -156,8 +156,6 @@ function buildKnowledgeChunks(data: ProfileData): RagChunk[] {
         "hiring",
         "open",
         "remote",
-        "relocation",
-        "relocate",
         "location",
         "based",
         "city",
@@ -171,7 +169,7 @@ function buildKnowledgeChunks(data: ProfileData): RagChunk[] {
         "linkedin",
         "github",
       ],
-      answer: `Yes — currently open to remote roles and relocation. Based in ${identity.location}. Best reached via email at ${identity.email}, or on LinkedIn and GitHub.`,
+      answer: `Yes — currently open to remote roles. Based in ${identity.location}. Best reached via email at ${identity.email}, or on LinkedIn and GitHub.`,
       corpus: `${identity.location} ${identity.availability} ${identity.statusBanner} ${identity.email} ${identity.phone} ${identity.links.github} ${identity.links.linkedin}`,
     },
     {
@@ -311,9 +309,9 @@ function buildKnowledgeChunks(data: ProfileData): RagChunk[] {
         "sitemap",
       ],
       answer:
-        "This portfolio is natively agent-readable from a single source of truth: it serves /llms.txt, /llms-full.txt, per-project .md specs, Accept: text/markdown negotiation, /api/search, /api/profile.json, and a read-only MCP JSON-RPC 2.0 server at /api/mcp (with tools, resources, prompts, and /.well-known/mcp/server-card.json).",
+        "This portfolio is natively agent-readable from a single source of truth: it serves /llms.txt, per-project .md specs, Accept: text/markdown negotiation, /api/ask, /api/search, /api/profile.json, and a read-only MCP JSON-RPC 2.0 server at /api/mcp (with tools, resources, prompts, and /.well-known/mcp/server-card.json).",
       corpus:
-        "llms.txt llms-full.txt markdown mcp json-rpc api search profile.json server-card api-catalog sitemap robots agentic",
+        "llms.txt markdown mcp json-rpc api ask search profile.json server-card api-catalog sitemap robots agentic",
     },
   ];
 

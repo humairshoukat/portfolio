@@ -95,11 +95,15 @@ export function HumanView({
   };
 
   const agentEndpoints = [
-    { href: "/llms.txt", path: "/llms.txt", desc: "LLM navigation index" },
     {
-      href: "/llms-full.txt",
-      path: "/llms-full.txt",
-      desc: `Full Markdown dossier (~${tokenCount.toLocaleString()} tok)`,
+      href: "/llms.txt",
+      path: "/llms.txt",
+      desc: `Full LLM Markdown dossier (~${tokenCount.toLocaleString()} tok)`,
+    },
+    {
+      href: "/api/ask?q=What%20does%20he%20build%3F",
+      path: "/api/ask?q=",
+      desc: "Grounded RAG Q&A with citations",
     },
     {
       href: "/api/search?q=ai",

@@ -1,6 +1,5 @@
 import { getSiteUrl, profile, type ProfileData } from "@/data/profile";
 import {
-  formatLlmsFull,
   formatLlmsTxt,
   formatProfileJson,
   formatProjectMarkdown,
@@ -188,15 +187,9 @@ export function getMcpResources(data: ProfileData = profile): McpResourceDefinit
   return [
     {
       uri: "portfolio://llms.txt",
-      name: "Portfolio Index (llms.txt)",
-      description: "Concise llmstxt.org navigation map of the portfolio.",
-      mimeType: "text/plain",
-    },
-    {
-      uri: "portfolio://llms-full.txt",
-      name: "Full Markdown Dossier (llms-full.txt)",
+      name: "Full Portfolio Dossier (llms.txt)",
       description:
-        "Complete Markdown dossier including bio, experience, all projects, architecture diagrams, skills, and education.",
+        "Complete Markdown dossier including bio, experience, all projects, architecture diagrams, skills, education, and machine endpoints.",
       mimeType: "text/markdown",
     },
     {
@@ -471,22 +464,8 @@ function readResource(
         contents: [
           {
             uri,
-            mimeType: "text/plain",
-            text: formatLlmsTxt(siteUrl, data),
-          },
-        ],
-      },
-    };
-  }
-
-  if (uri === "portfolio://llms-full.txt") {
-    return {
-      result: {
-        contents: [
-          {
-            uri,
             mimeType: "text/markdown",
-            text: formatLlmsFull(siteUrl, data),
+            text: formatLlmsTxt(siteUrl, data),
           },
         ],
       },
@@ -545,7 +524,7 @@ function getPrompt(
   siteUrl: string,
   data: ProfileData
 ): { result?: unknown; error?: { code: number; message: string } } {
-  const dossier = formatLlmsFull(siteUrl, data);
+  const dossier = formatLlmsTxt(siteUrl, data);
 
   if (name === "summarize_candidate") {
     const audience =
@@ -656,7 +635,7 @@ export function handleMcpRequest(
           },
           serverInfo: MCP_SERVER_INFO,
           instructions:
-            "Read-only MCP server for Humair Shoukat's developer portfolio. Use search_portfolio to query by skill/domain, list_projects and get_project_details for system specs and architecture diagrams, or read portfolio://llms-full.txt for full context.",
+            "Read-only MCP server for Humair Shoukat's developer portfolio. Use search_portfolio to query by skill/domain, list_projects and get_project_details for system specs and architecture diagrams, or read portfolio://llms.txt for full context.",
         },
       };
     }

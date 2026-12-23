@@ -41,8 +41,7 @@ export const metadata: Metadata = {
   alternates: {
     canonical: siteUrl,
     types: {
-      "text/plain": `${siteUrl}/llms.txt`,
-      "text/markdown": `${siteUrl}/llms-full.txt`,
+      "text/markdown": `${siteUrl}/llms.txt`,
       "application/json": `${siteUrl}/api/profile.json`,
     },
   },
@@ -82,15 +81,9 @@ export default function RootLayout({
       <head>
         <link
           rel="alternate"
-          type="text/plain"
-          href="/llms.txt"
-          title="LLM Index"
-        />
-        <link
-          rel="alternate"
           type="text/markdown"
-          href="/llms-full.txt"
-          title="Full Markdown Profile"
+          href="/llms.txt"
+          title="LLM Markdown Dossier"
         />
         <link
           rel="alternate"

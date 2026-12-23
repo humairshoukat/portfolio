@@ -14,122 +14,9 @@ export function estimateTokens(text: string): number {
 }
 
 /**
- * Concise llms.txt index following the llmstxt.org convention.
+ * Complete, single-file llms.txt Markdown dossier following llmstxt.org.
  */
 export function formatLlmsTxt(
-  siteUrl: string = getSiteUrl(),
-  data: ProfileData = profile
-): string {
-  const { identity, projects, skills } = data;
-  const base = siteUrl.replace(/\/+$/, "");
-
-  const lines: string[] = [
-    `# ${identity.name}`,
-    "",
-    `> ${identity.headline} (${identity.location} · ${identity.availability}). ${identity.summary}`,
-    "",
-    "Minimalist, dark-mode, terminal-inspired developer portfolio, built natively for humans and AI agents / LLMs.",
-    "",
-    "## Machine-Readable Endpoints",
-    "",
-    `- [Full Markdown Dossier](${base}/llms-full.txt): Complete biography, work history, deployed AI systems with architecture diagrams, skills, and education.`,
-    `- [Portfolio Search API](${base}/api/search?q=ai): Full-text search across projects, experience, skills, education, and achievements (\`GET /api/search?q=<query>&type=<optional>\`; supports \`Accept: text/markdown\`).`,
-    `- [Structured JSON Profile](${base}/api/profile.json): Typed JSON payload generated directly from the portfolio source of truth.`,
-    `- [Model Context Protocol (MCP)](${base}/api/mcp): Read-only JSON-RPC 2.0 endpoint exposing tools (\`get_profile\`, \`search_portfolio\`, \`list_projects\`, \`get_project_details\`, \`get_experience\`, \`get_contact\`), resources, and prompts.`,
-    `- [MCP Server Card](${base}/.well-known/mcp/server-card.json): Machine-readable MCP discovery manifest.`,
-    `- [API Catalog (RFC 9727)](${base}/.well-known/api-catalog): Linkset index of all machine-readable endpoints.`,
-    `- [Sitemap](${base}/sitemap.xml): XML sitemap of all human and Markdown routes.`,
-    `- [Resume PDF](${base}${identity.resumePath}): Printable 1-page PDF resume.`,
-    "",
-    "## Deployed Systems (Individual Specs)",
-    "",
-    ...projects.map(
-      (project) =>
-        `- [${project.title}](${base}/projects/${project.slug}.md) ([HTML](${base}/projects/${project.slug})): ${project.keyMetric}. ${project.tagline}`
-    ),
-    "",
-    "## Core Links",
-    "",
-    `- Website: ${base}`,
-    `- GitHub: ${identity.links.github}`,
-    `- LinkedIn: ${identity.links.linkedin}`,
-  ];
-
-  if (identity.links.upwork) {
-    lines.push(`- Upwork: ${identity.links.upwork}`);
-  }
-
-  lines.push(
-    `- Email: mailto:${identity.email}`,
-    "",
-    "## Core Technical Stack",
-    "",
-    ...skills.map((group) => `- **${group.category}:** ${group.items.join(", ")}`),
-    ""
-  );
-
-  return lines.join("\n");
-}
-
-/**
- * Clean Markdown specification for an individual deployed system (/projects/[slug].md).
- */
-export function formatProjectMarkdown(
-  project: ProjectItem,
-  siteUrl: string = getSiteUrl(),
-  data: ProfileData = profile
-): string {
-  const base = siteUrl.replace(/\/+$/, "");
-  const lines: string[] = [
-    `# ${project.title}`,
-    "",
-    `> ${project.tagline}`,
-    "",
-    `- **Author:** ${data.identity.name} (${data.identity.headline})`,
-    `- **Slug:** \`${project.slug}\``,
-    `- **Context:** ${project.context}`,
-    `- **Impact Metric:** ${project.keyMetric}`,
-    `- **Access:** ${project.isPrivate ? "Private / Production" : "Live / Production"}`,
-  ];
-
-  if (project.liveUrl) {
-    lines.push(`- **Live URL:** ${project.liveUrl}`);
-  }
-  if (project.repoUrl) {
-    lines.push(`- **Repository:** ${project.repoUrl}`);
-  }
-
-  lines.push(
-    `- **Web Spec:** ${base}/projects/${project.slug}`,
-    `- **Tags:** ${project.tags.join(", ")}`,
-    `- **Tech Stack:** ${project.techStack.join(", ")}`,
-    "",
-    "## Overview",
-    "",
-    project.description,
-    "",
-    "## System Architecture",
-    "",
-    "```text",
-    project.architectureDiagram,
-    "```",
-    "",
-    "## Navigation & Machine Endpoints",
-    "",
-    `- [Portfolio Index (llms.txt)](${base}/llms.txt)`,
-    `- [Full Dossier (llms-full.txt)](${base}/llms-full.txt)`,
-    `- [Search Portfolio](${base}/api/search?q=${encodeURIComponent(project.title)})`,
-    `- [MCP Endpoint](${base}/api/mcp) — call \`get_project_details\` with \`{"slug":"${project.slug}"}\``,
-    ""
-  );
-
-  return lines.join("\n");
-}
-
-/**
- * Complete, clean Markdown dossier for /llms-full.txt and Agent Mode UI.
- */
-export function formatLlmsFull(
   siteUrl: string = getSiteUrl(),
   data: ProfileData = profile
 ): string {
@@ -140,8 +27,11 @@ export function formatLlmsFull(
   const lines: string[] = [
     `# ${identity.name} — ${identity.headline}`,
     "",
+    `> ${identity.headline} (${identity.location} · ${identity.availability}). ${identity.summary}`,
+    "",
     `- **Location:** ${identity.location} (${identity.availability})`,
     `- **Status:** ${identity.statusBanner}`,
+    `- **Website:** ${base}`,
     `- **Email:** ${identity.email}`,
     `- **Phone:** ${identity.phone}`,
     `- **GitHub:** ${identity.links.github}`,
@@ -154,10 +44,6 @@ export function formatLlmsFull(
 
   lines.push(
     `- **Resume PDF:** ${base}${identity.resumePath}`,
-    "",
-    "## Summary",
-    "",
-    identity.summary,
     "",
     "## Experience",
     ""
@@ -237,16 +123,70 @@ export function formatLlmsFull(
 
   lines.push(
     "",
-    "## Agent & API Endpoints",
+    "## Machine-Readable Endpoints",
     "",
-    `- \`GET ${base}/llms.txt\` — Concise Markdown index`,
-    `- \`GET ${base}/llms-full.txt\` — Full Markdown dossier (this document)`,
-    `- \`GET ${base}/projects/<slug>.md\` — Individual project Markdown specs`,
-    `- \`GET ${base}/api/search?q=<query>\` — Full-text portfolio search (JSON or Markdown)`,
-    `- \`GET ${base}/api/profile.json\` — Structured JSON profile`,
-    `- \`POST ${base}/api/mcp\` — Read-only MCP JSON-RPC 2.0 server (tools, resources, prompts)`,
-    `- \`GET ${base}/.well-known/mcp/server-card.json\` — MCP Server Card discovery manifest`,
-    `- \`GET ${base}/.well-known/api-catalog\` — RFC 9727 API Catalog linkset`,
+    `- [Full LLM Dossier (${base}/llms.txt)](${base}/llms.txt): Complete Markdown portfolio (this document).`,
+    `- [RAG Q&A API (${base}/api/ask)](${base}/api/ask?q=What%20does%20he%20build%3F): Grounded answers with source citations.`,
+    `- [Portfolio Search API (${base}/api/search)](${base}/api/search?q=ai): Full-text search across projects, experience, skills, education, and achievements (JSON or Markdown).`,
+    `- [Structured JSON Profile (${base}/api/profile.json)](${base}/api/profile.json): Typed JSON payload generated from the single source of truth.`,
+    `- [Model Context Protocol (${base}/api/mcp)](${base}/api/mcp): Read-only JSON-RPC 2.0 server exposing tools, resources, and prompts.`,
+    `- [MCP Server Card (${base}/.well-known/mcp/server-card.json)](${base}/.well-known/mcp/server-card.json): MCP discovery manifest.`,
+    `- [API Catalog (${base}/.well-known/api-catalog)](${base}/.well-known/api-catalog): RFC 9727 linkset of all machine endpoints.`,
+    `- [Sitemap (${base}/sitemap.xml)](${base}/sitemap.xml): XML sitemap of all human and Markdown routes.`,
+    ""
+  );
+
+  return lines.join("\n");
+}
+
+/**
+ * Clean Markdown specification for an individual deployed system (/projects/[slug].md).
+ */
+export function formatProjectMarkdown(
+  project: ProjectItem,
+  siteUrl: string = getSiteUrl(),
+  data: ProfileData = profile
+): string {
+  const base = siteUrl.replace(/\/+$/, "");
+  const lines: string[] = [
+    `# ${project.title}`,
+    "",
+    `> ${project.tagline}`,
+    "",
+    `- **Author:** ${data.identity.name} (${data.identity.headline})`,
+    `- **Slug:** \`${project.slug}\``,
+    `- **Context:** ${project.context}`,
+    `- **Impact Metric:** ${project.keyMetric}`,
+    `- **Access:** ${project.isPrivate ? "Private / Production" : "Live / Production"}`,
+  ];
+
+  if (project.liveUrl) {
+    lines.push(`- **Live URL:** ${project.liveUrl}`);
+  }
+  if (project.repoUrl) {
+    lines.push(`- **Repository:** ${project.repoUrl}`);
+  }
+
+  lines.push(
+    `- **Web Spec:** ${base}/projects/${project.slug}`,
+    `- **Tags:** ${project.tags.join(", ")}`,
+    `- **Tech Stack:** ${project.techStack.join(", ")}`,
+    "",
+    "## Overview",
+    "",
+    project.description,
+    "",
+    "## System Architecture",
+    "",
+    "```text",
+    project.architectureDiagram,
+    "```",
+    "",
+    "## Navigation & Machine Endpoints",
+    "",
+    `- [Full Portfolio Dossier (llms.txt)](${base}/llms.txt)`,
+    `- [Search Portfolio](${base}/api/search?q=${encodeURIComponent(project.title)})`,
+    `- [MCP Endpoint](${base}/api/mcp) — call \`get_project_details\` with \`{"slug":"${project.slug}"}\``,
     ""
   );
 
@@ -275,7 +215,7 @@ export function formatProfileJson(
       resumeUrl: `${base}${data.identity.resumePath}`,
       endpoints: {
         llmsTxt: `${base}/llms.txt`,
-        llmsFullTxt: `${base}/llms-full.txt`,
+        ask: `${base}/api/ask?q=`,
         search: `${base}/api/search?q=`,
         profileJson: `${base}/api/profile.json`,
         mcp: `${base}/api/mcp`,
