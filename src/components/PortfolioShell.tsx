@@ -1,17 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import type { ProfileData, ProjectItem } from "@/data/profile";
 import { TopBar, type ViewMode } from "@/components/TopBar";
 import { HumanView } from "@/components/HumanView";
 import { AgentView } from "@/components/AgentView";
 import { ProjectDrawer } from "@/components/ProjectDrawer";
-import { CommandPalette } from "@/components/CommandPalette";
 import { ScrollProgress } from "@/components/ScrollProgress";
 
 interface PortfolioShellProps {
   profile: ProfileData;
-  siteUrl: string;
   markdown: string;
   llmsTxt: string;
   profileJsonString: string;
@@ -21,7 +19,6 @@ interface PortfolioShellProps {
 
 export function PortfolioShell({
   profile,
-  siteUrl,
   markdown,
   llmsTxt,
   profileJsonString,
@@ -32,47 +29,6 @@ export function PortfolioShell({
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(
     null
   );
-  const [paletteOpen, setPaletteOpen] = useState(false);
-  const [paletteQuery, setPaletteQuery] = useState("");
-
-  const openSearch = useCallback((initialQuery: string = "") => {
-    setPaletteQuery(initialQuery);
-    setPaletteOpen(true);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setPaletteQuery("");
-        setPaletteOpen((prev) => !prev);
-        return;
-      }
-
-      if (
-        event.key === "/" &&
-        !event.metaKey &&
-        !event.ctrlKey &&
-        !event.altKey &&
-        !paletteOpen
-      ) {
-        const target = event.target as HTMLElement | null;
-        const tag = target?.tagName?.toLowerCase();
-        if (
-          tag !== "input" &&
-          tag !== "textarea" &&
-          !target?.isContentEditable
-        ) {
-          event.preventDefault();
-          setPaletteQuery("");
-          setPaletteOpen(true);
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [paletteOpen]);
 
   const handleNavigateSection = useCallback((sectionId: string) => {
     setMode("human");
@@ -102,7 +58,6 @@ export function PortfolioShell({
             window.scrollTo({ top: 0, behavior: "instant" });
           }
         }}
-        onOpenSearch={() => openSearch("")}
         onNavigateSection={handleNavigateSection}
       />
 
@@ -110,7 +65,6 @@ export function PortfolioShell({
         {mode === "human" ? (
           <HumanView
             profile={profile}
-            siteUrl={siteUrl}
             tokenCount={tokenCount}
             onSelectProject={setSelectedProject}
             onSwitchToAgent={() => {
@@ -119,7 +73,6 @@ export function PortfolioShell({
                 window.scrollTo({ top: 0, behavior: "instant" });
               }
             }}
-            onOpenSearch={openSearch}
           />
         ) : (
           <AgentView
@@ -135,26 +88,6 @@ export function PortfolioShell({
       <ProjectDrawer
         project={selectedProject}
         onClose={() => setSelectedProject(null)}
-      />
-
-      <CommandPalette
-        open={paletteOpen}
-        initialQuery={paletteQuery}
-        profile={profile}
-        siteUrl={siteUrl}
-        onClose={() => setPaletteOpen(false)}
-        onSelectProject={(project) => {
-          setMode("human");
-          setSelectedProject(project);
-        }}
-        onSwitchToAgent={() => {
-          setMode("agent");
-          setSelectedProject(null);
-          if (typeof window !== "undefined") {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
-        }}
-        onNavigateSection={handleNavigateSection}
       />
     </div>
   );

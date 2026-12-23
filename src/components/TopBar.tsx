@@ -1,7 +1,5 @@
 "use client";
 
-import { Search } from "lucide-react";
-
 export type ViewMode = "human" | "agent";
 
 interface TopBarProps {
@@ -9,7 +7,6 @@ interface TopBarProps {
   resumePath: string;
   mode: ViewMode;
   onModeChange: (mode: ViewMode) => void;
-  onOpenSearch: () => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
@@ -25,13 +22,12 @@ export function TopBar({
   resumePath,
   mode,
   onModeChange,
-  onOpenSearch,
   onNavigateSection,
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-40 h-16 border-b border-white/[0.08] bg-[#0a0a0a]/80 backdrop-blur-md">
       <div className="container-x flex h-full items-center justify-between gap-4">
-        {/* Left: Minimal Terminal Mark + Name */}
+        {/* Left: Tab Favicon SVG Logo + Name */}
         <button
           type="button"
           onClick={() => {
@@ -79,8 +75,8 @@ export function TopBar({
           </span>
         </button>
 
-        {/* Right: Clean Links + Divider + Search + Human/Agent + Solid Resume */}
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+        {/* Right: Clean Links + Divider + Human/Agent + Solid Resume */}
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           <nav
             aria-label="Primary navigation"
             className="hidden items-center gap-0.5 md:flex"
@@ -104,19 +100,6 @@ export function TopBar({
             aria-hidden="true"
             className="hidden h-5 w-px bg-white/[0.1] md:inline-block"
           />
-
-          <button
-            type="button"
-            onClick={onOpenSearch}
-            className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-white/[0.14] bg-[#121212] px-2.5 text-xs text-[#8f8f8f] transition-colors hover:border-white/[0.28] hover:text-[#ededed]"
-            aria-label="Search portfolio (Command+K)"
-            title="Search portfolio (⌘K or /)"
-          >
-            <Search className="h-3.5 w-3.5 text-[#34d399]" />
-            <kbd className="hidden font-mono text-[11px] text-[#8f8f8f] sm:inline">
-              ⌘K
-            </kbd>
-          </button>
 
           <div
             role="tablist"

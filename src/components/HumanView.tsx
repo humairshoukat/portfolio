@@ -4,15 +4,13 @@ import { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Terminal } from "lucide-react";
 import type { ProfileData, ProjectItem } from "@/data/profile";
-import { QueryWidget } from "@/components/QueryWidget";
+import { AskRagWidget } from "@/components/AskRagWidget";
 
 interface HumanViewProps {
   profile: ProfileData;
-  siteUrl: string;
   tokenCount: number;
   onSelectProject: (project: ProjectItem) => void;
   onSwitchToAgent: () => void;
-  onOpenSearch: (initialQuery?: string) => void;
 }
 
 const FILTER_OPTIONS = [
@@ -43,16 +41,29 @@ const PROJECT_BADGE_STYLES: Record<string, { monogram: string; bg: string; text:
 
 export function HumanView({
   profile,
-  siteUrl,
   tokenCount,
   onSelectProject,
   onSwitchToAgent,
-  onOpenSearch,
 }: HumanViewProps) {
   const { identity, projects, experience, skills, education, achievements } =
     profile;
   const [activeTag, setActiveTag] = useState<string>("all");
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [askExternal, setAskExternal] = useState<{
+    text: string;
+    nonce: number;
+  } | null>(null);
+
+  const handleAskSkill = (skill: string) => {
+    setAskExternal({
+      text: `Where has he used ${skill}?`,
+      nonce: Date.now(),
+    });
+    const el = document.getElementById("ask");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
 
   const filteredProjects =
     activeTag === "all"
@@ -215,34 +226,23 @@ export function HumanView({
         </div>
       </div>
 
-      {/* (01) QUERY */}
-      <section id="query" className="sec" aria-labelledby="query-heading">
+      {/* (01) ASK */}
+      <section id="ask" className="sec" aria-labelledby="ask-heading">
         <div className="container-x sec-grid">
-          <div className="font-mono text-xs text-[#8f8f8f]">(01) query</div>
+          <div className="font-mono text-xs text-[#8f8f8f]">(01) ask</div>
 
           <div>
-            <div className="mb-6">
-              <h2 id="query-heading" className="h-section text-[#ededed]">
-                Ask the portfolio
+            <div className="mb-7">
+              <h2 id="ask-heading" className="h-section text-[#ededed]">
+                Ask anything about me.
               </h2>
-              <p className="mt-2 text-sm text-[#8f8f8f]">
-                Powered by the exact same verified index exposed at{" "}
-                <code className="font-mono text-xs text-[#ededed]">
-                  /api/search
-                </code>{" "}
-                and MCP{" "}
-                <code className="font-mono text-xs text-[#ededed]">
-                  search_portfolio
-                </code>
-                .
+              <p className="mt-2.5 max-w-[520px] text-[15px] leading-relaxed text-[#8f8f8f]">
+                A small RAG pipeline over my resume, case studies, and system
+                specs. Every answer cites its source.
               </p>
             </div>
 
-            <QueryWidget
-              profile={profile}
-              siteUrl={siteUrl}
-              onSelectProject={onSelectProject}
-            />
+            <AskRagWidget profile={profile} externalQuestion={askExternal} />
           </div>
         </div>
       </section>
@@ -470,7 +470,7 @@ export function HumanView({
                 Tools &amp; technologies
               </h2>
               <span className="font-mono text-xs text-[#8f8f8f]">
-                Click any skill to search matching work
+                Click any skill to ask the RAG pipeline
               </span>
             </div>
 
@@ -491,9 +491,9 @@ export function HumanView({
                       >
                         <button
                           type="button"
-                          onClick={() => onOpenSearch(skill)}
+                          onClick={() => handleAskSkill(skill)}
                           className="transition-colors hover:text-[#34d399]"
-                          title={`Search portfolio for ${skill}`}
+                          title={`Ask where Humair used ${skill}`}
                         >
                           {skill}
                         </button>

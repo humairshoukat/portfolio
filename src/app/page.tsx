@@ -22,7 +22,6 @@ export default function HomePage() {
   return (
     <PortfolioShell
       profile={profile}
-      siteUrl={siteUrl}
       markdown={markdown}
       llmsTxt={llmsTxt}
       profileJsonString={profileJsonString}
