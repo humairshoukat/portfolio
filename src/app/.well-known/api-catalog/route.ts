@@ -27,8 +27,18 @@ export async function GET() {
         "service-doc": [
           {
             href: `${base}/llms.txt`,
-            type: "text/plain",
-            title: "LLM Index & Agent Navigation Guide",
+            type: "text/markdown",
+            title: "Full LLM Markdown Dossier",
+          },
+        ],
+      },
+      {
+        anchor: `${base}/api/ask`,
+        "service-doc": [
+          {
+            href: `${base}/llms.txt`,
+            type: "text/markdown",
+            title: "Grounded RAG Q&A API (?q=<question>)",
           },
         ],
       },
@@ -37,7 +47,7 @@ export async function GET() {
         "service-doc": [
           {
             href: `${base}/llms.txt`,
-            type: "text/plain",
+            type: "text/markdown",
             title: "Full-Text Portfolio Search API (?q=<query>&type=<optional>)",
           },
         ],

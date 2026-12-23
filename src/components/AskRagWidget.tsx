@@ -58,7 +58,7 @@ export function AskRagWidget({
   return (
     <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
       {/* Answer Area */}
-      <div className="p-6 sm:p-7">
+      <div className="p-6 sm:p-7" aria-live="polite">
         <p className="font-mono text-[13px] text-[#8f8f8f]">
           <span aria-hidden="true" className="mr-2 text-[#8f8f8f]">
             ›

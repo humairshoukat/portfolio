@@ -27,14 +27,26 @@ export interface SearchResponse {
   results: SearchResultItem[];
 }
 
+function escapeRegex(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function hasWholeToken(haystack: string, term: string): boolean {
+  const regex = new RegExp(
+    `(^|[^a-z0-9])${escapeRegex(term)}([^a-z0-9]|$)`,
+    "i"
+  );
+  return regex.test(haystack);
+}
+
 function tokenize(query: string): string[] {
   return Array.from(
     new Set(
       query
         .toLowerCase()
-        .replace(/[^a-z0-9+#.-]+/g, " ")
-        .trim()
+        .replace(/[^a-z0-9+#./-]+/g, " ")
         .split(/\s+/)
+        .map((t) => t.replace(/^[./-]+|[./-]+$/g, ""))
         .filter((term) => term.length > 0)
     )
   );
@@ -53,29 +65,29 @@ function scoreFields(
     const hay = field.text.toLowerCase();
     if (!hay) continue;
 
-    if (normalizedQuery.length >= 2 && hay.includes(normalizedQuery)) {
+    if (normalizedQuery.length >= 3 && hasWholeToken(hay, normalizedQuery)) {
       score += field.weight * 2.5;
     }
 
     for (const term of terms) {
-      if (hay.includes(term)) {
+      if (hasWholeToken(hay, term)) {
         matched.add(term);
-        score += field.weight;
-        // Exact word/token match bonus
-        const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(hay)) {
-          score += field.weight * 0.75;
-        }
+        score += field.weight * 1.75;
+      } else if (term.length >= 5 && hay.includes(term)) {
+        matched.add(term);
+        score += field.weight * 0.75;
       }
     }
   }
 
-  // Bonus when every query term matches at least one field
   if (terms.length > 1 && matched.size === terms.length) {
     score += 10;
   }
 
-  return { score: Math.round(score * 10) / 10, matchedTerms: Array.from(matched) };
+  return {
+    score: Math.round(score * 10) / 10,
+    matchedTerms: Array.from(matched),
+  };
 }
 
 export function searchPortfolio(
@@ -97,7 +109,6 @@ export function searchPortfolio(
   const items: SearchResultItem[] = [];
 
   if (terms.length === 0) {
-    // When no query is given, return high-signal overview entries (projects + current role)
     if (typeFilter === "all" || typeFilter === "project") {
       for (const project of data.projects) {
         items.push({
@@ -142,6 +153,37 @@ export function searchPortfolio(
           url: `${base}/#stack`,
           markdownUrl: `${base}/llms.txt`,
           tags: group.items,
+          score: 10,
+          matchedTerms: [],
+        });
+      }
+    }
+
+    if (typeFilter === "education") {
+      const edu = data.education;
+      items.push({
+        type: "education",
+        id: "education-numl",
+        title: edu.degree,
+        subtitle: `${edu.institution} · CGPA ${edu.cgpa} (${edu.period})`,
+        snippet: `FYP: ${edu.finalYearProject.name} — ${edu.finalYearProject.summary}`,
+        url: `${base}/#background`,
+        markdownUrl: `${base}/llms.txt`,
+        score: 10,
+        matchedTerms: [],
+      });
+    }
+
+    if (typeFilter === "achievement") {
+      for (const ach of data.achievements) {
+        items.push({
+          type: "achievement",
+          id: ach.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+          title: ach.title,
+          subtitle: `${ach.organization} · ${ach.year}`,
+          snippet: ach.description,
+          url: `${base}/#background`,
+          markdownUrl: `${base}/llms.txt`,
           score: 10,
           matchedTerms: [],
         });
@@ -206,10 +248,9 @@ export function searchPortfolio(
       );
 
       if (scored.score > 0) {
-        // Pick the best-matching highlight for the snippet
         const bestHighlight =
           exp.highlights.find((h) =>
-            terms.some((t) => h.toLowerCase().includes(t))
+            terms.some((t) => hasWholeToken(h, t))
           ) ??
           exp.highlights[0] ??
           "";
@@ -280,7 +321,7 @@ export function searchPortfolio(
         title: edu.degree,
         subtitle: `${edu.institution} · CGPA ${edu.cgpa} (${edu.period})`,
         snippet: `FYP: ${edu.finalYearProject.name} — ${edu.finalYearProject.summary}`,
-        url: `${base}/#stack`,
+        url: `${base}/#background`,
         markdownUrl: `${base}/llms.txt`,
         score: scored.score,
         matchedTerms: scored.matchedTerms,
@@ -309,7 +350,7 @@ export function searchPortfolio(
           title: ach.title,
           subtitle: `${ach.organization} · ${ach.year}`,
           snippet: ach.description,
-          url: `${base}/#stack`,
+          url: `${base}/#background`,
           markdownUrl: `${base}/llms.txt`,
           score: scored.score,
           matchedTerms: scored.matchedTerms,
@@ -338,7 +379,10 @@ export function formatSearchMarkdown(response: SearchResponse): string {
   ];
 
   if (response.results.length === 0) {
-    lines.push("No matching items found. Try querying a skill (e.g. `Python`, `FastAPI`, `RAG`, `YOLO`), project (`Omnia`, `Orion`, `VendorIQ`), or domain (`healthtech`, `security`).", "");
+    lines.push(
+      "No matching items found. Try querying a skill (e.g. `Python`, `FastAPI`, `RAG`, `YOLO`), project (`Omnia`, `Orion`, `VendorIQ`, `VPN Express`), or domain (`healthtech`, `security`).",
+      ""
+    );
     return lines.join("\n");
   }
 

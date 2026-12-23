@@ -32,6 +32,7 @@ export interface ExperienceItem {
 export interface ProjectItem {
   slug: string;
   title: string;
+  logo?: string;
   context: string;
   tagline: string;
   tags: string[];
@@ -58,7 +59,6 @@ export interface EducationItem {
   location: string;
   finalYearProject: {
     name: string;
-    slug: string;
     summary: string;
   };
 }
@@ -145,6 +145,7 @@ export const profile: ProfileData = {
     {
       slug: "omnia-sts",
       title: "Omnia STS",
+      logo: "/logos/omnia-sts.jpg",
       context: "Invotyx · Software Engineer II",
       tagline:
         "End-to-end drone structural inspection pipeline mapping YOLO11 defect detections onto 3D digital twin meshes.",
@@ -174,10 +175,11 @@ export const profile: ProfileData = {
     {
       slug: "orion-ai",
       title: "Orion AI",
+      logo: "/logos/orion-ai.png",
       context: "Invotyx · Software Engineer II",
       tagline:
         "Unified multi-model, multi-modal AI assistant spanning chat, image generation, web search, docs, sheets, and slides.",
-      tags: ["llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
+      tags: ["ai-pipeline", "llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
       keyMetric: "6+ AI modalities across GPT, Claude, Gemini, Grok & OSS",
       techStack: [
         "Python",
@@ -210,10 +212,11 @@ export const profile: ProfileData = {
     {
       slug: "vendoriq",
       title: "VendorIQ",
+      logo: "/logos/vendoriq.svg",
       context: "Invotyx · Software Engineer II",
       tagline:
         "LLM document intelligence pipeline turning unstructured PDF & DOCX vendor reports into analytics dashboards and BI Q&A.",
-      tags: ["llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
+      tags: ["ai-pipeline", "llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
       keyMetric: "Unstructured PDF/DOCX reports -> live BI dashboards + Q&A",
       techStack: [
         "Python",
@@ -244,6 +247,7 @@ export const profile: ProfileData = {
     {
       slug: "vpn-express-ai",
       title: "VPN Express",
+      logo: "/logos/vpn-express.png",
       context: "Invotyx · Software Engineer II",
       tagline:
         "Autonomous AI security agent for natural-language tunnel routing plus real-time mobile phishing & malware scanning.",
@@ -262,64 +266,6 @@ export const profile: ProfileData = {
         "               |                                |",
         "               v                                v",
         "  [ Encrypted Tunnel & Routing ]   [ Phishing & Malware Guard ]",
-      ].join("\n"),
-    },
-    {
-      slug: "dentyx",
-      title: "Dentyx",
-      context: "Invotyx · Software Engineer I",
-      tagline:
-        "Real-time voice transcription and asynchronous LLM pipeline for compliant clinical dental documentation.",
-      tags: ["llm-pipeline", "full-stack", "healthtech"],
-      keyMetric: "<60s compliant clinical notes · +20% clinician chair time",
-      techStack: ["Python", "FastAPI", "LLMs", "PostgreSQL", "Redis", "AWS"],
-      isPrivate: false,
-      liveUrl: "https://dentyx.io",
-      description:
-        "Deployed Dentyx's real-time voice transcription and asynchronous LLM pipeline, converting doctor-patient consultations into compliant clinical dental notes in under 60 seconds and increasing clinician chair time by 20%.",
-      architectureDiagram: [
-        "      [ Doctor-Patient Consultation Audio ]",
-        "                        |",
-        "                        v",
-        "      [ Real-Time Voice Transcription Stream ]",
-        "                        |",
-        "                        v",
-        "      [ Asynchronous LLM Clinical Pipeline ]",
-        "                        |",
-        "                        v",
-        "    [ Compliant Clinical Dental Notes (<60s) ]",
-      ].join("\n"),
-    },
-    {
-      slug: "formatic",
-      title: "Formatic",
-      context: "Invotyx · Software Engineer I",
-      tagline:
-        "AI task management engine with automated prioritization and two-way Google Workspace & Kanban synchronization.",
-      tags: ["ai-agents", "agentic-workflows", "full-stack", "llm-pipeline"],
-      keyMetric: "-30% project planning time · 2-way Workspace sync",
-      techStack: [
-        "Python",
-        "TypeScript",
-        "React",
-        "Next.js",
-        "LLMs",
-        "PostgreSQL",
-      ],
-      isPrivate: false,
-      liveUrl: "https://myformatic.com",
-      description:
-        "Built an AI task management engine featuring automated task prioritization that cuts project planning time by 30%, combined with real-time two-way synchronization between Google Workspace (Sheets, Forms, Tasks) and Kanban boards.",
-      architectureDiagram: [
-        "     [ Google Workspace: Sheets | Forms | Tasks ]",
-        "                          ^",
-        "                          |  (Real-Time 2-Way Sync)",
-        "                          v",
-        "  [ Sync & AI Task Prioritization Engine (-30% Time) ]",
-        "                          ^",
-        "                          |",
-        "                          v",
-        "         [ Interactive Kanban Boards ]",
       ].join("\n"),
     },
   ],
@@ -374,12 +320,11 @@ export const profile: ProfileData = {
     institution: "National University of Modern Languages (NUML)",
     shortName: "NUML",
     degree: "Bachelor of Science in Computer Science (BSCS)",
-    cgpa: "3.62",
+    cgpa: "3.62 / 4.00",
     period: "2020 – 2024",
     location: "Islamabad, Pakistan",
     finalYearProject: {
       name: "Aghaaz (AI Career Counseling Platform)",
-      slug: "aghaaz",
       summary:
         "Engineered an LLM-driven conversational career counselor and semantic matching pipeline that generates dynamic learning roadmaps and curates industry mentors, courses, and communities, cutting student career planning time by 50%.",
     },

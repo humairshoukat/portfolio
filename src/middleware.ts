@@ -12,14 +12,16 @@ export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const accept = (request.headers.get("accept") ?? "").toLowerCase();
 
+  // Only negotiate Markdown/JSON when client does not prefer HTML
+  const prefersHtml = accept.includes("text/html");
   const wantsMarkdown =
-    accept.includes("text/markdown") ||
-    (accept.includes("text/plain") && !accept.includes("text/html"));
+    !prefersHtml &&
+    (accept.includes("text/markdown") || accept.includes("text/plain"));
 
   const wantsJson =
-    accept.includes("application/json") &&
-    !accept.includes("text/html") &&
-    !accept.includes("text/markdown");
+    !prefersHtml &&
+    !accept.includes("text/markdown") &&
+    accept.includes("application/json");
 
   // Individual project routes: /projects/:slug and /projects/:slug.md
   if (pathname.startsWith("/projects/")) {
@@ -31,6 +33,7 @@ export function middleware(request: NextRequest) {
       if (isMdExtension || wantsMarkdown) {
         const url = request.nextUrl.clone();
         url.pathname = `/api/projects/${slug}`;
+        url.searchParams.set("format", "markdown");
         const response = NextResponse.rewrite(url);
         response.headers.set("Vary", "Accept");
         response.headers.set("Link", ROOT_DISCOVERY_LINKS);
@@ -43,6 +46,7 @@ export function middleware(request: NextRequest) {
         url.searchParams.set("format", "json");
         const response = NextResponse.rewrite(url);
         response.headers.set("Vary", "Accept");
+        response.headers.set("Link", ROOT_DISCOVERY_LINKS);
         return response;
       }
 

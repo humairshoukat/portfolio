@@ -80,18 +80,6 @@ export default function RootLayout({
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
       <head>
         <link
-          rel="alternate"
-          type="text/markdown"
-          href="/llms.txt"
-          title="LLM Markdown Dossier"
-        />
-        <link
-          rel="alternate"
-          type="application/json"
-          href="/api/profile.json"
-          title="Structured JSON Profile"
-        />
-        <link
           rel="api-catalog"
           type="application/linkset+json"
           href="/.well-known/api-catalog"

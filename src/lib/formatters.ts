@@ -348,8 +348,8 @@ export function formatProjectJsonLd(
           {
             "@type": "ListItem",
             position: 2,
-            name: "Projects",
-            item: `${base}/#projects`,
+            name: "Work",
+            item: `${base}/#work`,
           },
           {
             "@type": "ListItem",

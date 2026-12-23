@@ -102,7 +102,7 @@ export const MCP_TOOLS: McpToolDefinition[] = [
   {
     name: "search_portfolio",
     description:
-      "Search across Humair Shoukat's projects, work experience, technical skills, education, and achievements by keyword or topic (e.g. 'YOLO', 'RAG', 'FastAPI', 'healthcare', 'Upwork').",
+      "Search across Humair Shoukat's projects, work experience, technical skills, education, and achievements by keyword or topic (e.g. 'YOLO', 'RAG', 'FastAPI', 'healthtech', 'Upwork').",
     annotations: { readOnlyHint: true, idempotentHint: true, openWorldHint: false },
     inputSchema: {
       type: "object",
@@ -352,11 +352,15 @@ function executeTool(
           )
         : data.projects;
 
+      const dataTags = Array.from(
+        new Set(data.projects.flatMap((project) => project.tags))
+      );
+
       return {
         result: makeTextResult({
           count: filtered.length,
           filter: filterTag || null,
-          availableTags: AVAILABLE_TAGS,
+          availableTags: dataTags,
           projects: filtered.map((project) => ({
             slug: project.slug,
             title: project.title,
@@ -379,12 +383,13 @@ function executeTool(
     }
 
     case "get_project_details": {
+      const dataSlugs = data.projects.map((p) => p.slug);
       const rawSlug = args.slug;
       if (typeof rawSlug !== "string" || !rawSlug.trim()) {
         return {
           error: {
             code: -32602,
-            message: `Invalid params: 'slug' is required. Available slugs: ${AVAILABLE_SLUGS.join(", ")}.`,
+            message: `Invalid params: 'slug' is required. Available slugs: ${dataSlugs.join(", ")}.`,
           },
         };
       }
@@ -399,7 +404,7 @@ function executeTool(
           result: makeTextResult(
             {
               error: `Project '${rawSlug}' not found.`,
-              availableSlugs: AVAILABLE_SLUGS,
+              availableSlugs: dataSlugs,
             },
             true
           ),
@@ -487,13 +492,14 @@ function readResource(
   }
 
   if (uri.startsWith("portfolio://projects/")) {
+    const dataSlugs = data.projects.map((p) => p.slug);
     const slug = uri.slice("portfolio://projects/".length).trim().toLowerCase();
     const project = data.projects.find((p) => p.slug.toLowerCase() === slug);
     if (!project) {
       return {
         error: {
           code: -32002,
-          message: `Resource not found: '${uri}'. Available project slugs: ${AVAILABLE_SLUGS.join(", ")}.`,
+          message: `Resource not found: '${uri}'. Available project slugs: ${dataSlugs.join(", ")}.`,
         },
       };
     }

@@ -15,10 +15,10 @@ interface HumanViewProps {
 
 const FILTER_OPTIONS = [
   { id: "all", label: "All" },
-  { id: "ai-agents", label: "AI Agents" },
-  { id: "llm-pipeline", label: "LLM Pipelines" },
   { id: "agentic-workflows", label: "Agentic Workflows" },
+  { id: "ai-pipeline", label: "AI Pipelines" },
   { id: "full-stack", label: "Full-Stack" },
+  { id: "security", label: "Security" },
 ] as const;
 
 const MARQUEE_ITEMS = [
@@ -30,13 +30,11 @@ const MARQUEE_ITEMS = [
   { text: "Full-stack", outline: true },
 ];
 
-const PROJECT_BADGE_STYLES: Record<string, { monogram: string; bg: string; text: string }> = {
-  "omnia-sts": { monogram: "OS", bg: "bg-[#10261e]", text: "text-[#34d399]" },
-  "orion-ai": { monogram: "OA", bg: "bg-[#18182b]", text: "text-[#a5b4fc]" },
-  vendoriq: { monogram: "VQ", bg: "bg-[#241b12]", text: "text-[#fbbf24]" },
-  "vpn-express-ai": { monogram: "VX", bg: "bg-[#122029]", text: "text-[#38bdf8]" },
-  dentyx: { monogram: "DX", bg: "bg-[#231524]", text: "text-[#f0abfc]" },
-  formatic: { monogram: "FM", bg: "bg-[#172318]", text: "text-[#86efac]" },
+const PROJECT_LOGO_CONTAINER: Record<string, string> = {
+  "omnia-sts": "bg-white p-1.5",
+  "orion-ai": "bg-[#181818] p-0",
+  vendoriq: "bg-[#121212] p-1",
+  "vpn-express-ai": "bg-[#181818] p-0",
 };
 
 export function HumanView({
@@ -106,11 +104,6 @@ export function HumanView({
       desc: "Grounded RAG Q&A with citations",
     },
     {
-      href: "/api/search?q=ai",
-      path: "/api/search?q=",
-      desc: "Ranked search (JSON or Markdown)",
-    },
-    {
       href: "/api/profile.json",
       path: "/api/profile.json",
       desc: "Structured JSON schema",
@@ -119,16 +112,6 @@ export function HumanView({
       href: "/api/mcp",
       path: "/api/mcp",
       desc: "Read-only MCP JSON-RPC 2.0 server",
-    },
-    {
-      href: "/.well-known/mcp/server-card.json",
-      path: "/.well-known/mcp/server-card.json",
-      desc: "MCP discovery manifest",
-    },
-    {
-      href: "/.well-known/api-catalog",
-      path: "/.well-known/api-catalog",
-      desc: "RFC 9727 API catalog",
     },
     {
       href: "/sitemap.xml",
@@ -278,6 +261,7 @@ export function HumanView({
                   <button
                     key={option.id}
                     type="button"
+                    aria-pressed={isActive}
                     onClick={() => setActiveTag(option.id)}
                     className={`h-9 whitespace-nowrap rounded-full px-4 text-[13px] font-medium transition-colors ${
                       isActive
@@ -294,11 +278,8 @@ export function HumanView({
             {/* Editorial Hairline Project Rows */}
             <div className="mt-8 divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {filteredProjects.map((project, index) => {
-                const badge = PROJECT_BADGE_STYLES[project.slug] ?? {
-                  monogram: project.title.slice(0, 2).toUpperCase(),
-                  bg: "bg-[#1a1a1a]",
-                  text: "text-[#34d399]",
-                };
+                const logoFrame =
+                  PROJECT_LOGO_CONTAINER[project.slug] ?? "bg-[#121212] p-1";
                 const liveHost = project.liveUrl
                   ? project.liveUrl.replace(/^https?:\/\//, "")
                   : null;
@@ -310,14 +291,27 @@ export function HumanView({
                     className="group py-6 transition-colors"
                   >
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                      {/* Left: Monogram Tile + Title + Description */}
+                      {/* Left: Official Project Logo Tile + Title + Description */}
                       <div className="flex min-w-0 items-start gap-4">
                         <Link
                           href={`/projects/${project.slug}`}
                           aria-label={`Open ${project.title} specification`}
-                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/[0.08] font-mono text-xs font-semibold transition-transform duration-200 group-hover:scale-[1.04] ${badge.bg} ${badge.text}`}
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/[0.1] transition-transform duration-200 group-hover:scale-[1.04] ${logoFrame}`}
                         >
-                          {badge.monogram}
+                          {project.logo ? (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={project.logo}
+                              alt={`${project.title} logo`}
+                              width={48}
+                              height={48}
+                              className="h-full w-full object-contain"
+                            />
+                          ) : (
+                            <span className="font-mono text-xs font-semibold text-[#34d399]">
+                              {project.title.slice(0, 2).toUpperCase()}
+                            </span>
+                          )}
                         </Link>
 
                         <div className="min-w-0">
@@ -603,7 +597,7 @@ export function HumanView({
               For humans &amp; AI agents
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#8f8f8f]">
-              Every view, project page, Markdown dossier, search query,
+              Every view, project page, Markdown dossier, grounded RAG answer,
               structured JSON payload, and MCP tool on this site is generated
               from one typed source of truth.
             </p>
@@ -640,7 +634,9 @@ export function HumanView({
                     className="flex items-center gap-2 py-3 text-[#ededed] transition-colors hover:text-[#34d399]"
                   >
                     <span className="text-[#34d399]">↗</span>
-                    <span>github.com/humairshoukat</span>
+                    <span>
+                      {identity.links.github.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "")}
+                    </span>
                   </a>
 
                   <a
@@ -650,7 +646,9 @@ export function HumanView({
                     className="flex items-center gap-2 py-3 text-[#ededed] transition-colors hover:text-[#34d399]"
                   >
                     <span className="text-[#34d399]">↗</span>
-                    <span>linkedin.com/in/humairshoukat</span>
+                    <span>
+                      {identity.links.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/+$/, "")}
+                    </span>
                   </a>
 
                   <a

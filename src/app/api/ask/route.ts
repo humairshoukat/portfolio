@@ -24,21 +24,29 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  let body: { question?: unknown; q?: unknown };
+  let body: unknown;
   try {
-    body = (await request.json()) as { question?: unknown; q?: unknown };
+    body = await request.json();
   } catch {
     return NextResponse.json(
-      { error: "Invalid JSON body. Expected { \"question\": \"...\" }." },
+      { error: 'Invalid JSON body. Expected { "question": "..." }.' },
       { status: 400, headers: CORS_HEADERS }
     );
   }
 
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json(
+      { error: 'Invalid JSON body. Expected an object { "question": "..." }.' },
+      { status: 400, headers: CORS_HEADERS }
+    );
+  }
+
+  const record = body as Record<string, unknown>;
   const raw =
-    typeof body.question === "string"
-      ? body.question
-      : typeof body.q === "string"
-        ? body.q
+    typeof record.question === "string"
+      ? record.question
+      : typeof record.q === "string"
+        ? record.q
         : "";
 
   const result = answerPortfolioQuestion(raw);

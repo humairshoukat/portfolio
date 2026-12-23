@@ -33,7 +33,10 @@ export async function GET(
   const accept = (request.headers.get("accept") ?? "").toLowerCase();
   const wantsJson =
     formatParam === "json" ||
-    (accept.includes("application/json") && !accept.includes("text/markdown"));
+    (formatParam !== "markdown" &&
+      formatParam !== "md" &&
+      accept.includes("application/json") &&
+      !accept.includes("text/markdown"));
 
   if (wantsJson) {
     const base = siteUrl.replace(/\/+$/, "");
@@ -60,7 +63,7 @@ export async function GET(
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "x-markdown-tokens": String(estimateTokens(markdown)),
-      Link: `</projects/${project.slug}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/plain"`,
+      Link: `</projects/${project.slug}>; rel="canonical", </llms.txt>; rel="describedby"; type="text/markdown"`,
       Vary: "Accept",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       ...CORS_HEADERS,

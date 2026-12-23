@@ -8,7 +8,7 @@ Everything on the site — human UI, grounded RAG Q&A, project specs, Markdown d
 
 ## Highlights
 
-- **Human ↔ Agent Toggle:** Editorial dark-mode portfolio with a live Agent Inspector for Markdown, JSON, search, and MCP testing.
+- **Human ↔ Agent Toggle:** Editorial dark-mode portfolio with a live Agent Inspector for Markdown, JSON, and live MCP testing.
 - **Grounded RAG Q&A (`(01) ask`):** Lightweight TF-IDF retrieval over resume, experience, and project specs with clickable source citations (`/api/ask`).
 - **Project Specs & Markdown Mirrors:** Individual pages (`/projects/[slug]`) with ASCII architecture diagrams and clean `.md` equivalents (`/projects/[slug].md`).
 - **Agent-Native Endpoints:** Content negotiation (`Accept: text/markdown` / `application/json`), RFC 8288 `Link` headers, `robots.txt`, `sitemap.xml`, and a read-only MCP JSON-RPC 2.0 server (`/api/mcp`).

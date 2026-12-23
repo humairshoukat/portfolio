@@ -44,6 +44,11 @@ export async function generateMetadata({
       url: `${siteUrl}/projects/${project.slug}`,
       type: "article",
     },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — ${profile.identity.name}`,
+      description: `${project.keyMetric}. ${project.tagline}`,
+    },
   };
 }
 
@@ -181,7 +186,29 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               )}
             </div>
 
-            <h1 className="h-display mt-4 text-[#ededed]">{project.title}</h1>
+            <div className="mt-4 flex items-center gap-4">
+              {project.logo ? (
+                <span
+                  className={`flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-white/[0.1] ${
+                    project.slug === "omnia-sts"
+                      ? "bg-white p-1.5"
+                      : project.slug === "vendoriq"
+                        ? "bg-[#121212] p-1"
+                        : "bg-[#181818]"
+                  }`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={project.logo}
+                    alt={`${project.title} logo`}
+                    width={56}
+                    height={56}
+                    className="h-full w-full object-contain"
+                  />
+                </span>
+              ) : null}
+              <h1 className="h-display text-[#ededed]">{project.title}</h1>
+            </div>
 
             <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-[#8f8f8f]">
               {project.tagline}
@@ -246,17 +273,17 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             >
               (02) architecture
             </h2>
-            <div>
+            <div className="min-w-0">
               <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
-                <div className="flex items-center justify-between border-b border-white/[0.08] px-4 py-2.5 font-mono text-xs text-[#8f8f8f]">
-                  <span>{project.slug}.arch.txt</span>
+                <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] px-4 py-2.5 font-mono text-xs text-[#8f8f8f]">
+                  <span className="truncate">{project.slug}.arch.txt</span>
                   <CopyButton
                     text={project.architectureDiagram}
                     label="Copy diagram"
                   />
                 </div>
-                <div className="overflow-x-auto p-5 sm:p-6">
-                  <pre className="font-mono text-xs leading-6 text-[#ededed] sm:text-[13px]">
+                <div className="w-full overflow-x-auto p-4 sm:p-6">
+                  <pre className="w-max font-mono text-xs leading-6 text-[#ededed] sm:text-[13px]">
                     <code>{project.architectureDiagram}</code>
                   </pre>
                 </div>
@@ -315,8 +342,8 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             >
               (04) agent access
             </h2>
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-4 font-mono text-xs">
+            <div className="min-w-0 space-y-4">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-xs">
                 <a
                   href={`/projects/${project.slug}.md`}
                   className="text-[#ededed] hover:text-[#34d399]"
@@ -337,11 +364,15 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                 </a>
               </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-[10px] border border-white/[0.08] bg-[#121212] px-3.5 py-2.5">
-                <code className="truncate font-mono text-xs text-[#ededed]">
+              <div className="flex min-w-0 flex-col gap-2.5 rounded-[10px] border border-white/[0.08] bg-[#121212] p-3 sm:flex-row sm:items-center sm:justify-between sm:px-3.5 sm:py-2.5">
+                <code className="block min-w-0 flex-1 overflow-x-auto whitespace-nowrap font-mono text-xs text-[#ededed]">
                   POST /api/mcp → {mcpPayload}
                 </code>
-                <CopyButton text={mcpPayload} label="Copy JSON-RPC" />
+                <CopyButton
+                  text={mcpPayload}
+                  label="Copy JSON-RPC"
+                  className="self-start sm:self-auto"
+                />
               </div>
             </div>
           </div>

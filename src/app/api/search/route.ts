@@ -29,8 +29,9 @@ export async function GET(request: NextRequest) {
   const type = (VALID_TYPES.has(rawType) ? rawType : "all") as
     | SearchResultType
     | "all";
-  const rawLimit = Number(searchParams.get("limit") ?? "20");
-  const limit = Number.isFinite(rawLimit) ? rawLimit : 20;
+  const rawLimitParam = searchParams.get("limit")?.trim() ?? "";
+  const parsedLimit = rawLimitParam ? Number(rawLimitParam) : 20;
+  const limit = Number.isFinite(parsedLimit) && parsedLimit > 0 ? parsedLimit : 20;
 
   const response = searchPortfolio(query, {
     type,

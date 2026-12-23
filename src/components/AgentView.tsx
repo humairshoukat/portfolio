@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowUpRight, Check, Copy, Play, Search, Terminal } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Terminal } from "lucide-react";
+import { estimateTokens } from "@/lib/formatters";
 
-type AgentTab = "llms" | "json" | "playground";
+type AgentTab = "llms" | "json" | "mcp";
 
 interface AgentViewProps {
   llmsTxt: string;
@@ -18,13 +19,13 @@ const MCP_PRESETS = [
     payload: { jsonrpc: "2.0", id: 1, method: "tools/list" },
   },
   {
-    id: "search-yolo",
-    label: 'search_portfolio("YOLO")',
+    id: "get-profile",
+    label: "get_profile()",
     payload: {
       jsonrpc: "2.0",
       id: 2,
       method: "tools/call",
-      params: { name: "search_portfolio", arguments: { query: "YOLO" } },
+      params: { name: "get_profile", arguments: {} },
     },
   },
   {
@@ -57,13 +58,10 @@ export function AgentView({
   const [activeTab, setActiveTab] = useState<AgentTab>("llms");
   const [copied, setCopied] = useState(false);
 
-  // Live Playground state
-  const [searchQuery, setSearchQuery] = useState("RAG");
-  const [playgroundLabel, setPlaygroundLabel] = useState(
-    'POST /api/mcp · tools/call -> search_portfolio("YOLO")'
-  );
-  const [playgroundOutput, setPlaygroundOutput] = useState<string>(
-    "Click any MCP preset or run a live Search API query above to inspect real JSON responses from this server."
+  // Live MCP state
+  const [mcpLabel, setMcpLabel] = useState("POST /api/mcp · JSON-RPC 2.0");
+  const [mcpOutput, setMcpOutput] = useState<string>(
+    "Click any MCP method above to execute a live JSON-RPC 2.0 request against /api/mcp."
   );
   const [isLoading, setIsLoading] = useState(false);
 
@@ -72,7 +70,7 @@ export function AgentView({
       ? llmsTxt
       : activeTab === "json"
         ? profileJsonString
-        : playgroundOutput;
+        : mcpOutput;
 
   const activeMeta =
     activeTab === "llms"
@@ -86,14 +84,14 @@ export function AgentView({
         ? {
             format: "application/json",
             source: "/api/profile.json",
-            tokens: Math.ceil(profileJsonString.length / 4),
+            tokens: estimateTokens(profileJsonString),
             rawHref: "/api/profile.json",
           }
         : {
             format: "application/json",
-            source: "/api/mcp + /api/search",
+            source: "/api/mcp",
             tokens: null,
-            rawHref: "/.well-known/mcp/server-card.json",
+            rawHref: "/api/mcp",
           };
 
   const lines = activeContent.split("\n");
@@ -117,7 +115,7 @@ export function AgentView({
 
   const runMcpPreset = async (preset: (typeof MCP_PRESETS)[number]) => {
     setIsLoading(true);
-    setPlaygroundLabel(`POST /api/mcp · ${preset.label}`);
+    setMcpLabel(`POST /api/mcp · ${preset.label}`);
     try {
       const res = await fetch("/api/mcp", {
         method: "POST",
@@ -125,25 +123,9 @@ export function AgentView({
         body: JSON.stringify(preset.payload),
       });
       const json = await res.json();
-      setPlaygroundOutput(JSON.stringify(json, null, 2));
+      setMcpOutput(JSON.stringify(json, null, 2));
     } catch (error) {
-      setPlaygroundOutput(JSON.stringify({ error: String(error) }, null, 2));
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const runLiveSearch = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setIsLoading(true);
-    const q = searchQuery.trim();
-    setPlaygroundLabel(`GET /api/search?q=${encodeURIComponent(q)}`);
-    try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(q)}`);
-      const json = await res.json();
-      setPlaygroundOutput(JSON.stringify(json, null, 2));
-    } catch (error) {
-      setPlaygroundOutput(JSON.stringify({ error: String(error) }, null, 2));
+      setMcpOutput(JSON.stringify({ error: String(error) }, null, 2));
     } finally {
       setIsLoading(false);
     }
@@ -154,17 +136,23 @@ export function AgentView({
       {/* Sticky Sub-Header */}
       <div className="sticky top-16 z-30 border-b border-white/[0.08] bg-[#121212]/90 backdrop-blur-md">
         <div className="container-x flex flex-wrap items-center justify-between gap-3 py-3">
-          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:text-xs">
+          <div
+            role="tablist"
+            aria-label="Agent inspector views"
+            className="flex flex-wrap items-center gap-1.5 font-mono text-[11px] sm:text-xs"
+          >
             {(
               [
                 { id: "llms", label: "llms.txt" },
                 { id: "json", label: "profile.json" },
-                { id: "playground", label: "Live MCP & Search" },
+                { id: "mcp", label: "Live MCP" },
               ] as const
             ).map((tab) => (
               <button
                 key={tab.id}
                 type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
                 onClick={() => {
                   setActiveTab(tab.id);
                   setCopied(false);
@@ -210,7 +198,9 @@ export function AgentView({
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  <span>Copy Context for LLM</span>
+                  <span>
+                    {activeTab === "llms" ? "Copy Context for LLM" : "Copy JSON"}
+                  </span>
                 </>
               )}
             </button>
@@ -220,52 +210,24 @@ export function AgentView({
 
       {/* Main Inspector Body */}
       <div className="container-x py-8">
-        {activeTab === "playground" ? (
-          <div className="mb-4 space-y-4 rounded-[14px] border border-white/[0.08] bg-[#121212] p-4 sm:p-5">
-            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-              <div>
-                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#34d399]">
-                  <Search className="h-3.5 w-3.5" />
-                  <span>Test GET /api/search</span>
-                </p>
-                <form onSubmit={runLiveSearch} className="flex gap-2">
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="e.g. YOLO, RAG, FastAPI, healthtech..."
-                    className="flex-1 rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-3 py-1.5 font-mono text-xs text-[#ededed] placeholder:text-[#8f8f8f] focus:border-[#34d399] focus:outline-none"
-                  />
-                  <button
-                    type="submit"
-                    disabled={isLoading}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[#34d399]/50 bg-[#34d399]/15 px-3 py-1.5 font-mono text-xs font-medium text-[#34d399] hover:bg-[#34d399]/25 disabled:opacity-50"
-                  >
-                    <Play className="h-3 w-3" />
-                    <span>Query</span>
-                  </button>
-                </form>
-              </div>
-
-              <div>
-                <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-xs text-[#34d399]">
-                  <Terminal className="h-3.5 w-3.5" />
-                  <span>Test POST /api/mcp (JSON-RPC 2.0)</span>
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {MCP_PRESETS.map((preset) => (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      disabled={isLoading}
-                      onClick={() => void runMcpPreset(preset)}
-                      className="rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-2.5 py-1 font-mono text-[11px] text-[#8f8f8f] transition-colors hover:border-[#34d399]/50 hover:text-[#34d399] disabled:opacity-50"
-                    >
-                      {preset.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        {activeTab === "mcp" ? (
+          <div className="mb-4 rounded-[14px] border border-white/[0.08] bg-[#121212] p-4 sm:p-5">
+            <p className="mb-3 inline-flex items-center gap-1.5 font-mono text-xs text-[#34d399]">
+              <Terminal className="h-3.5 w-3.5" />
+              <span>Test POST /api/mcp (JSON-RPC 2.0)</span>
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {MCP_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  disabled={isLoading}
+                  onClick={() => void runMcpPreset(preset)}
+                  className="rounded-lg border border-white/[0.12] bg-[#0a0a0a] px-3 py-1.5 font-mono text-xs text-[#8f8f8f] transition-colors hover:border-[#34d399]/50 hover:text-[#34d399] disabled:opacity-50"
+                >
+                  {preset.label}
+                </button>
+              ))}
             </div>
           </div>
         ) : null}
@@ -273,7 +235,7 @@ export function AgentView({
         <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#0e0e10] px-4 py-2.5 font-mono text-[11px] text-[#8f8f8f]">
             <span>
-              {activeTab === "playground" ? playgroundLabel : activeMeta.source}
+              {activeTab === "mcp" ? mcpLabel : activeMeta.source}
             </span>
             <div className="flex items-center gap-3">
               <span className="text-[#34d399]">{activeMeta.format}</span>

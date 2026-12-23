@@ -65,6 +65,7 @@ export function PortfolioShell({
             onSelectProject={setSelectedProject}
             onSwitchToAgent={() => {
               setMode("agent");
+              setSelectedProject(null);
               if (typeof window !== "undefined") {
                 window.scrollTo({ top: 0, behavior: "instant" });
               }
