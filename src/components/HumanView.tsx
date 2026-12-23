@@ -19,7 +19,7 @@ const FILTER_OPTIONS = [
   { id: "all", label: "All" },
   { id: "ai-agents", label: "AI Agents" },
   { id: "llm-pipeline", label: "LLM Pipelines" },
-  { id: "computer-vision", label: "Computer Vision" },
+  { id: "agentic-workflows", label: "Agentic Workflows" },
   { id: "full-stack", label: "Full-Stack" },
 ] as const;
 
@@ -27,7 +27,7 @@ const MARQUEE_ITEMS = [
   { text: "LLM systems", outline: false },
   { text: "AI agents", outline: true },
   { text: "RAG pipelines", outline: false },
-  { text: "Computer vision", outline: true },
+  { text: "Agentic workflows", outline: true },
   { text: "MCP servers", outline: false },
   { text: "Full-stack", outline: true },
 ];

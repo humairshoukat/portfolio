@@ -177,7 +177,7 @@ export const profile: ProfileData = {
       context: "Invotyx · Software Engineer II",
       tagline:
         "Unified multi-model, multi-modal AI assistant spanning chat, image generation, web search, docs, sheets, and slides.",
-      tags: ["llm-pipeline", "ai-agents", "full-stack"],
+      tags: ["llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
       keyMetric: "6+ AI modalities across GPT, Claude, Gemini, Grok & OSS",
       techStack: [
         "Python",
@@ -213,7 +213,7 @@ export const profile: ProfileData = {
       context: "Invotyx · Software Engineer II",
       tagline:
         "LLM document intelligence pipeline turning unstructured PDF & DOCX vendor reports into analytics dashboards and BI Q&A.",
-      tags: ["llm-pipeline", "ai-agents", "full-stack"],
+      tags: ["llm-pipeline", "ai-agents", "agentic-workflows", "full-stack"],
       keyMetric: "Unstructured PDF/DOCX reports -> live BI dashboards + Q&A",
       techStack: [
         "Python",
@@ -247,7 +247,7 @@ export const profile: ProfileData = {
       context: "Invotyx · Software Engineer II",
       tagline:
         "Autonomous AI security agent for natural-language tunnel routing plus real-time mobile phishing & malware scanning.",
-      tags: ["ai-agents", "llm-pipeline", "security"],
+      tags: ["ai-agents", "agentic-workflows", "llm-pipeline", "security"],
       keyMetric: "Natural-language tunnel orchestration & real-time threat guard",
       techStack: ["Python", "AI Agents", "LLMs", "FastAPI", "Redis"],
       isPrivate: false,
@@ -296,7 +296,7 @@ export const profile: ProfileData = {
       context: "Invotyx · Software Engineer I",
       tagline:
         "AI task management engine with automated prioritization and two-way Google Workspace & Kanban synchronization.",
-      tags: ["ai-agents", "full-stack", "llm-pipeline"],
+      tags: ["ai-agents", "agentic-workflows", "full-stack", "llm-pipeline"],
       keyMetric: "-30% project planning time · 2-way Workspace sync",
       techStack: [
         "Python",
