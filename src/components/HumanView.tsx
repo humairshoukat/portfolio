@@ -99,6 +99,16 @@ export function HumanView({
       desc: `Full LLM Markdown dossier (~${tokenCount.toLocaleString()} tok)`,
     },
     {
+      href: "/docs",
+      path: "/docs",
+      desc: "API & Agent documentation",
+    },
+    {
+      href: "/openapi.json",
+      path: "/openapi.json",
+      desc: "OpenAPI 3.1 schema",
+    },
+    {
       href: "/api/ask?q=What%20does%20he%20build%3F",
       path: "/api/ask?q=",
       desc: "Grounded RAG Q&A with citations",
@@ -712,7 +722,12 @@ export function HumanView({
               llms.txt
             </a>
             <span className="text-white/20">·</span>
-            <a href="/api/mcp" className="hover:text-[#ededed]">
+            <a
+              href="/api/mcp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-[#ededed]"
+            >
               mcp
             </a>
             <span className="text-white/20">·</span>

@@ -15,6 +15,7 @@ export async function GET() {
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
       "x-markdown-tokens": String(estimateTokens(body)),
+      Vary: "Accept",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       ...CORS_HEADERS,
     },

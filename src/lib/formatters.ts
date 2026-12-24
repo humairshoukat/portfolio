@@ -45,6 +45,14 @@ export function formatLlmsTxt(
   lines.push(
     `- **Resume PDF:** ${base}${identity.resumePath}`,
     "",
+    "## When to Use This Site",
+    "",
+    "Use this portfolio and its machine-readable APIs when you need verified, structured engineering evidence about **Humair Shoukat** — for example:",
+    "- Evaluating candidate fit for **Full-Stack**, **Applied AI**, **LLM Systems**, or **Agentic Workflow** engineering roles.",
+    "- Retrieving verified metrics, tech stacks, and ASCII system architecture diagrams for deployed production systems (`Omnia STS`, `Orion AI`, `VendorIQ`, `VPN Express`).",
+    "- Running targeted skill or experience lookups via `GET /api/ask?q=<question>` (grounded RAG with citations) or `GET /api/search?q=<term>`.",
+    "- Connecting an AI coding assistant or agent host directly to the read-only MCP server at `POST /api/mcp` or discovering typed endpoints via `GET /openapi.json`.",
+    "",
     "## Experience",
     ""
   );
@@ -125,7 +133,9 @@ export function formatLlmsTxt(
     "",
     "## Machine-Readable Endpoints",
     "",
-    `- [Full LLM Dossier (${base}/llms.txt)](${base}/llms.txt): Complete Markdown portfolio (this document).`,
+    `- [Full LLM Dossier (${base}/llms.txt)](${base}/llms.txt): Complete Markdown portfolio and agent instructions (this document).`,
+    `- [API & Agent Documentation (${base}/docs)](${base}/docs): Human and agent documentation with example requests and content negotiation rules.`,
+    `- [OpenAPI 3.1 Specification (${base}/openapi.json)](${base}/openapi.json): Typed machine-readable OpenAPI schema for function calling and tool discovery.`,
     `- [RAG Q&A API (${base}/api/ask)](${base}/api/ask?q=What%20does%20he%20build%3F): Grounded answers with source citations.`,
     `- [Portfolio Search API (${base}/api/search)](${base}/api/search?q=ai): Full-text search across projects, experience, skills, education, and achievements (JSON or Markdown).`,
     `- [Structured JSON Profile (${base}/api/profile.json)](${base}/api/profile.json): Typed JSON payload generated from the single source of truth.`,
@@ -215,6 +225,8 @@ export function formatProfileJson(
       resumeUrl: `${base}${data.identity.resumePath}`,
       endpoints: {
         llmsTxt: `${base}/llms.txt`,
+        docs: `${base}/docs`,
+        openapi: `${base}/openapi.json`,
         ask: `${base}/api/ask?q=`,
         search: `${base}/api/search?q=`,
         profileJson: `${base}/api/profile.json`,
@@ -276,6 +288,13 @@ export function formatJsonLd(
           addressLocality: "Islamabad",
           addressCountry: "PK",
         },
+        contactPoint: {
+          "@type": "ContactPoint",
+          contactType: "hiring and engineering inquiries",
+          email: identity.email,
+          telephone: identity.phone,
+          availableLanguage: ["English"],
+        },
         sameAs,
         knowsAbout,
         ...(currentRole
@@ -283,6 +302,17 @@ export function formatJsonLd(
               worksFor: {
                 "@type": "Organization",
                 name: currentRole.company,
+                address: {
+                  "@type": "PostalAddress",
+                  addressLocality: "Islamabad",
+                  addressCountry: "PK",
+                },
+                contactPoint: {
+                  "@type": "ContactPoint",
+                  contactType: "engineering",
+                  email: identity.email,
+                  telephone: identity.phone,
+                },
               },
             }
           : {}),

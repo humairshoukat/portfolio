@@ -10,11 +10,17 @@ export interface RagChunk {
   projectSlug?: string;
 }
 
+export interface RagSource {
+  label: string;
+  href: string;
+}
+
 export interface RagAnswer {
   question: string;
   answer: string;
   source: string;
   sourceHref: string;
+  sources: RagSource[];
   projectSlug?: string;
   confidence: "high" | "medium" | "none";
 }
@@ -160,6 +166,10 @@ function answerSkillQuestion(
         "MCP (Model Context Protocol) is part of Humair's AI/ML stack — including this portfolio's live read-only JSON-RPC 2.0 MCP server at /api/mcp exposing tools, resources, and prompts.",
       source: "llms.txt#endpoints",
       sourceHref: "/llms.txt",
+      sources: [
+        { label: "llms.txt#endpoints", href: "/llms.txt" },
+        { label: "docs#mcp", href: "/docs#mcp" },
+      ],
       confidence: "high",
     };
   }
@@ -193,17 +203,21 @@ function answerSkillQuestion(
         : "";
 
     const primary = matchedProjects[0];
+    const primarySource =
+      matchedProjects.length === 1
+        ? { label: `projects/${primary.slug}`, href: `/projects/${primary.slug}` }
+        : { label: "portfolio#work", href: "/#work" };
+    const sources: RagSource[] = [primarySource];
+    if (matchedRoles.length > 0) {
+      sources.push({ label: "resume.pdf#experience", href: "/#experience" });
+    }
+
     return {
       question,
       answer: `Yes — Humair used ${skill} in ${matchedProjects.length === 1 ? "the deployed system" : `${matchedProjects.length} deployed systems`}: ${projectList}.${roleNote}`,
-      source:
-        matchedProjects.length === 1
-          ? `projects/${primary.slug}`
-          : "portfolio#work",
-      sourceHref:
-        matchedProjects.length === 1
-          ? `/projects/${primary.slug}`
-          : "/#work",
+      source: primarySource.label,
+      sourceHref: primarySource.href,
+      sources,
       projectSlug: matchedProjects.length === 1 ? primary.slug : undefined,
       confidence: "high",
     };
@@ -224,6 +238,10 @@ function answerSkillQuestion(
       answer: `Yes — Humair used ${skill} in production experience. ${snippets}`,
       source: "resume.pdf#experience",
       sourceHref: "/#experience",
+      sources: [
+        { label: "resume.pdf#experience", href: "/#experience" },
+        { label: "resume.pdf#skills", href: "/#stack" },
+      ],
       confidence: "high",
     };
   }
@@ -239,6 +257,7 @@ function answerSkillQuestion(
     answer: `Yes — ${skill} is part of Humair's ${category} stack alongside ${peers}.`,
     source: "resume.pdf#skills",
     sourceHref: "/#stack",
+    sources: [{ label: "resume.pdf#skills", href: "/#stack" }],
     confidence: "high",
   };
 }
@@ -542,6 +561,7 @@ export function answerPortfolioQuestion(
       answer: summary.answer,
       source: summary.source,
       sourceHref: summary.sourceHref,
+      sources: [{ label: summary.source, href: summary.sourceHref }],
       confidence: "high",
     };
   }
@@ -556,6 +576,7 @@ export function answerPortfolioQuestion(
         answer: match.answer,
         source: match.source,
         sourceHref: match.sourceHref,
+        sources: [{ label: match.source, href: match.sourceHref }],
         projectSlug: match.projectSlug,
         confidence: "high",
       };
@@ -575,6 +596,7 @@ export function answerPortfolioQuestion(
           answer: chunk.answer,
           source: chunk.source,
           sourceHref: chunk.sourceHref,
+          sources: [{ label: chunk.source, href: chunk.sourceHref }],
           projectSlug: chunk.projectSlug,
           confidence: "high",
         };
@@ -596,6 +618,7 @@ export function answerPortfolioQuestion(
       answer: summary.answer,
       source: summary.source,
       sourceHref: summary.sourceHref,
+      sources: [{ label: summary.source, href: summary.sourceHref }],
       confidence: "medium",
     };
   }
@@ -616,8 +639,7 @@ export function answerPortfolioQuestion(
     df.set(term, count);
   }
 
-  let bestChunk: RagChunk | null = null;
-  let bestScore = 0;
+  const scoredChunks: Array<{ chunk: RagChunk; score: number }> = [];
 
   for (const chunk of chunks) {
     let score = 0;
@@ -644,13 +666,15 @@ export function answerPortfolioQuestion(
       score += 5;
     }
 
-    if (score > bestScore) {
-      bestScore = score;
-      bestChunk = chunk;
+    if (score > 0) {
+      scoredChunks.push({ chunk, score });
     }
   }
 
-  if (!bestChunk || bestScore < 4) {
+  scoredChunks.sort((a, b) => b.score - a.score);
+  const top = scoredChunks[0];
+
+  if (!top || top.score < 4) {
     if (matchedSkill) {
       return answerSkillQuestion(question, matchedSkill, data);
     }
@@ -661,16 +685,42 @@ export function answerPortfolioQuestion(
         "I only answer from Humair's verified resume and project specs, and I didn't find a direct match for that question. Try asking what he builds, where he's worked, his tech stack, availability, or a specific system like Omnia STS, Orion AI, VendorIQ, or VPN Express.",
       source: "resume.pdf#verified-scope",
       sourceHref: data.identity.resumePath,
+      sources: [
+        { label: "resume.pdf#verified-scope", href: data.identity.resumePath },
+      ],
       confidence: "none",
+    };
+  }
+
+  // Multi-fact synthesis: when a broad question strongly matches a second distinct source, combine both
+  const second = scoredChunks.find(
+    (entry) =>
+      entry.chunk.source !== top.chunk.source &&
+      entry.score >= Math.max(6, top.score * 0.65)
+  );
+
+  if (second && queryTerms.length >= 2) {
+    return {
+      question,
+      answer: `${top.chunk.answer} ${second.chunk.answer}`,
+      source: top.chunk.source,
+      sourceHref: top.chunk.sourceHref,
+      sources: [
+        { label: top.chunk.source, href: top.chunk.sourceHref },
+        { label: second.chunk.source, href: second.chunk.sourceHref },
+      ],
+      projectSlug: top.chunk.projectSlug,
+      confidence: "high",
     };
   }
 
   return {
     question,
-    answer: bestChunk.answer,
-    source: bestChunk.source,
-    sourceHref: bestChunk.sourceHref,
-    projectSlug: bestChunk.projectSlug,
-    confidence: bestScore >= 7 ? "high" : "medium",
+    answer: top.chunk.answer,
+    source: top.chunk.source,
+    sourceHref: top.chunk.sourceHref,
+    sources: [{ label: top.chunk.source, href: top.chunk.sourceHref }],
+    projectSlug: top.chunk.projectSlug,
+    confidence: top.score >= 7 ? "high" : "medium",
   };
 }

@@ -17,7 +17,9 @@ Everything on the site — human UI, grounded RAG Q&A, project specs, Markdown d
 
 | Endpoint | Description |
 | --- | --- |
-| `/llms.txt` | Full Markdown dossier with architecture diagrams & endpoints |
+| `/llms.txt` | Full Markdown dossier, agent guidance & architecture diagrams |
+| `/docs` | Public API & agent integration documentation |
+| `/openapi.json` | Typed OpenAPI 3.1 specification |
 | `/projects/[slug].md` | Individual project specs in Markdown |
 | `/api/ask?q=<question>` | Grounded RAG Q&A with source citations |
 | `/api/search?q=<query>` | Ranked search (JSON or Markdown) |

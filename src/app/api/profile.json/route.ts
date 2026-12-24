@@ -13,6 +13,7 @@ export async function GET() {
   return NextResponse.json(payload, {
     status: 200,
     headers: {
+      Vary: "Accept",
       "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
       ...CORS_HEADERS,
     },

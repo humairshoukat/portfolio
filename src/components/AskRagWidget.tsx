@@ -51,10 +51,6 @@ export function AskRagWidget({
     setInputValue("");
   };
 
-  const isExternalSource =
-    result.sourceHref.endsWith(".pdf") ||
-    result.sourceHref.startsWith("/llms");
-
   return (
     <div className="overflow-hidden rounded-[14px] border border-white/[0.08] bg-[#121212]">
       {/* Answer Area */}
@@ -73,26 +69,34 @@ export function AskRagWidget({
           {result.answer}
         </p>
 
-        {/* Source Citation Pill */}
+        {/* Source Citation Pill(s) */}
         <div className="mt-5 flex flex-wrap items-center gap-2 font-mono text-xs">
-          <span className="text-[#8f8f8f]">source:</span>
-          {isExternalSource ? (
-            <a
-              href={result.sourceHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-[3px] bg-[#34d399] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#0a0a0a] transition-opacity hover:opacity-90"
-            >
-              {result.source}
-            </a>
-          ) : (
-            <Link
-              href={result.sourceHref}
-              className="rounded-[3px] bg-[#34d399] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#0a0a0a] transition-opacity hover:opacity-90"
-            >
-              {result.source}
-            </Link>
-          )}
+          <span className="text-[#8f8f8f]">
+            {result.sources.length > 1 ? "sources:" : "source:"}
+          </span>
+          {result.sources.map((src) => {
+            const isExternal =
+              src.href.endsWith(".pdf") || src.href.startsWith("/llms");
+            return isExternal ? (
+              <a
+                key={src.label}
+                href={src.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-[3px] bg-[#34d399] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#0a0a0a] transition-opacity hover:opacity-90"
+              >
+                {src.label}
+              </a>
+            ) : (
+              <Link
+                key={src.label}
+                href={src.href}
+                className="rounded-[3px] bg-[#34d399] px-1.5 py-0.5 font-mono text-[12px] font-medium text-[#0a0a0a] transition-opacity hover:opacity-90"
+              >
+                {src.label}
+              </Link>
+            );
+          })}
         </div>
 
         {/* Suggested Question Pills */}

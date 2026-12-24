@@ -28,16 +28,49 @@ export async function POST(request: NextRequest) {
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json(
-      { error: 'Invalid JSON body. Expected { "question": "..." }.' },
-      { status: 400, headers: CORS_HEADERS }
+    return new NextResponse(
+      JSON.stringify(
+        {
+          title: "Invalid JSON Payload",
+          status: 400,
+          code: "invalid_json",
+          detail: 'Could not parse JSON request body. Expected { "question": "..." }.',
+          resolution:
+            'Send a valid JSON object with Content-Type: application/json and a non-empty "question" string.',
+        },
+        null,
+        2
+      ),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/problem+json; charset=utf-8",
+          ...CORS_HEADERS,
+        },
+      }
     );
   }
 
   if (!body || typeof body !== "object" || Array.isArray(body)) {
-    return NextResponse.json(
-      { error: 'Invalid JSON body. Expected an object { "question": "..." }.' },
-      { status: 400, headers: CORS_HEADERS }
+    return new NextResponse(
+      JSON.stringify(
+        {
+          title: "Invalid Request Body",
+          status: 400,
+          code: "invalid_request_body",
+          detail: 'Expected a JSON object containing a "question" string.',
+          resolution: 'Send { "question": "What does he build?" }.',
+        },
+        null,
+        2
+      ),
+      {
+        status: 400,
+        headers: {
+          "Content-Type": "application/problem+json; charset=utf-8",
+          ...CORS_HEADERS,
+        },
+      }
     );
   }
 

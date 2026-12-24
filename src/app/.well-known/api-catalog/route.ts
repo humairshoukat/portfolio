@@ -23,8 +23,18 @@ export async function GET() {
             type: "application/json",
             title: "MCP Server Card (Read-Only JSON-RPC 2.0)",
           },
+          {
+            href: `${base}/openapi.json`,
+            type: "application/openapi+json",
+            title: "OpenAPI 3.1 Specification",
+          },
         ],
         "service-doc": [
+          {
+            href: `${base}/docs`,
+            type: "text/html",
+            title: "API & Agent Documentation",
+          },
           {
             href: `${base}/llms.txt`,
             type: "text/markdown",
@@ -34,26 +44,47 @@ export async function GET() {
       },
       {
         anchor: `${base}/api/ask`,
+        "service-desc": [
+          {
+            href: `${base}/openapi.json`,
+            type: "application/openapi+json",
+            title: "OpenAPI 3.1 Specification",
+          },
+        ],
         "service-doc": [
           {
-            href: `${base}/llms.txt`,
-            type: "text/markdown",
-            title: "Grounded RAG Q&A API (?q=<question>)",
+            href: `${base}/docs`,
+            type: "text/html",
+            title: "API & Agent Documentation",
           },
         ],
       },
       {
         anchor: `${base}/api/search`,
+        "service-desc": [
+          {
+            href: `${base}/openapi.json`,
+            type: "application/openapi+json",
+            title: "OpenAPI 3.1 Specification",
+          },
+        ],
         "service-doc": [
           {
-            href: `${base}/llms.txt`,
-            type: "text/markdown",
-            title: "Full-Text Portfolio Search API (?q=<query>&type=<optional>)",
+            href: `${base}/docs`,
+            type: "text/html",
+            title: "API & Agent Documentation",
           },
         ],
       },
       {
         anchor: `${base}/api/profile.json`,
+        "service-desc": [
+          {
+            href: `${base}/openapi.json`,
+            type: "application/openapi+json",
+            title: "OpenAPI 3.1 Specification",
+          },
+        ],
         "service-doc": [
           {
             href: `${base}/llms.txt`,

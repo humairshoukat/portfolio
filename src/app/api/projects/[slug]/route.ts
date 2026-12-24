@@ -19,12 +19,27 @@ export async function GET(
   );
 
   if (!project) {
-    return NextResponse.json(
+    const slugs = profile.projects.map((p) => p.slug);
+    return new NextResponse(
+      JSON.stringify(
+        {
+          title: "Project Not Found",
+          status: 404,
+          code: "project_not_found",
+          detail: `Project '${cleanSlug}' does not exist.`,
+          resolution: `Choose one of the available slugs: ${slugs.join(", ")}.`,
+          availableSlugs: slugs,
+        },
+        null,
+        2
+      ),
       {
-        error: `Project '${cleanSlug}' not found.`,
-        availableSlugs: profile.projects.map((p) => p.slug),
-      },
-      { status: 404, headers: CORS_HEADERS }
+        status: 404,
+        headers: {
+          "Content-Type": "application/problem+json; charset=utf-8",
+          ...CORS_HEADERS,
+        },
+      }
     );
   }
 

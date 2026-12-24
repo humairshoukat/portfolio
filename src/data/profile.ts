@@ -29,6 +29,12 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+export interface ProjectCaseStudy {
+  challenge: string;
+  approach: string[];
+  outcome: string;
+}
+
 export interface ProjectItem {
   slug: string;
   title: string;
@@ -42,6 +48,7 @@ export interface ProjectItem {
   liveUrl?: string;
   repoUrl?: string;
   description: string;
+  caseStudy: ProjectCaseStudy;
   architectureDiagram: string;
 }
 
@@ -156,6 +163,17 @@ export const profile: ProfileData = {
       liveUrl: "https://omniasts.com",
       description:
         "Engineered an end-to-end structural inspection pipeline by fine-tuning a YOLO11 model on 10,000+ custom-annotated images to identify structural defects from high-resolution drone imagery and map detections directly onto 3D digital twin meshes.",
+      caseStudy: {
+        challenge:
+          "Manual inspection of high-resolution drone imagery for structural defects is slow, error-prone, and difficult to localize accurately across complex 3D surfaces.",
+        approach: [
+          "Built an automated preprocessing and image tiling pipeline over 10,000+ custom-annotated structural defect images.",
+          "Fine-tuned a YOLO11 computer vision model specifically for high-resolution aerial defect detection and localization.",
+          "Projected detected defect coordinates directly onto 3D digital twin meshes for spatial inspection workflows.",
+        ],
+        outcome:
+          "Delivered an end-to-end production inspection pipeline mapping YOLO11 detections from 10,000+ annotated images onto interactive 3D digital twins.",
+      },
       architectureDiagram: [
         "  [ Drone Imagery Capture ]",
         "              |",
@@ -195,6 +213,17 @@ export const profile: ProfileData = {
       liveUrl: "https://orionai.chat",
       description:
         "Architected a unified multi-model AI assistant integrating GPT, Claude, Gemini, Grok, and leading open-source models to power multi-modal workflows across chat, image generation, web search, AI docs, AI sheets, and AI slides.",
+      caseStudy: {
+        challenge:
+          "Teams working across multiple foundation models and content formats face fragmented tools, inconsistent interfaces, and friction switching between providers.",
+        approach: [
+          "Designed a multi-model router and orchestration layer integrating GPT, Claude, Gemini, Grok, and leading open-source models behind one unified API.",
+          "Built multi-modal streaming workspace modules spanning chat, live web search, image generation, AI docs, AI sheets, and AI slides.",
+          "Engineered a responsive TypeScript/Next.js frontend backed by Python orchestration services for low-latency output streaming.",
+        ],
+        outcome:
+          "Shipped a unified production AI workspace supporting 6+ modalities across top proprietary and open-source LLM providers.",
+      },
       architectureDiagram: [
         "  [ Unified Workspace: Chat | Docs | Sheets | Slides | Image ]",
         "                              |",
@@ -230,6 +259,17 @@ export const profile: ProfileData = {
       liveUrl: "https://vendoriq.solutions",
       description:
         "Developed an LLM-driven document intelligence pipeline that parses unstructured PDF and DOCX vendor reports into structured analytics dashboards, paired with a conversational agent for natural-language business intelligence queries.",
+      caseStudy: {
+        challenge:
+          "Vendor performance and compliance data trapped inside unstructured PDF and DOCX reports requires hours of manual review before teams can analyze trends.",
+        approach: [
+          "Built a document parsing and LLM extraction pipeline converting unstructured PDF and DOCX vendor reports into normalized schemas.",
+          "Indexed extracted records in PostgreSQL for live analytics dashboards alongside VectorDB embeddings for semantic retrieval.",
+          "Paired structured dashboards with a RAG-backed conversational agent enabling natural-language business intelligence queries.",
+        ],
+        outcome:
+          "Transformed unstructured PDF and DOCX vendor reports into live analytics dashboards and conversational BI Q&A.",
+      },
       architectureDiagram: [
         "        [ Unstructured Vendor Reports (PDF / DOCX) ]",
         "                              |",
@@ -258,6 +298,17 @@ export const profile: ProfileData = {
       liveUrl: "https://bit.ly/vpn-express-app",
       description:
         "Built an autonomous AI security agent for VPN Express to orchestrate encrypted tunnels and server routing via natural language, alongside a real-time mobile threat pipeline scanning push notifications and URLs for phishing and malware.",
+      caseStudy: {
+        challenge:
+          "Mobile VPN users struggle with manual server/routing controls and remain exposed to phishing and malicious links arriving through push notifications.",
+        approach: [
+          "Engineered an autonomous AI security agent with FastAPI and Redis that translates natural-language user intent into encrypted tunnel and server routing actions.",
+          "Built a low-latency real-time threat pipeline inspecting incoming push notifications and URLs for phishing and malware indicators.",
+          "Unified natural-language routing control and real-time threat protection inside a single mobile security backend.",
+        ],
+        outcome:
+          "Shipped natural-language encrypted tunnel orchestration paired with real-time mobile phishing and malware protection.",
+      },
       architectureDiagram: [
         "  [ Natural Language Intent ]      [ Push Notifications & URLs ]",
         "               |                                |",

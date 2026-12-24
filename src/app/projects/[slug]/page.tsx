@@ -124,12 +124,12 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                   />
                 </svg>
               </span>
-              <span>{profile.identity.name}</span>
+              <span className="hidden sm:inline">{profile.identity.name}</span>
             </Link>
             <span className="text-white/20">/</span>
             <Link
               href="/#work"
-              className="text-[#8f8f8f] transition-colors hover:text-[#ededed]"
+              className="shrink-0 text-[#8f8f8f] transition-colors hover:text-[#ededed]"
             >
               work
             </Link>
@@ -249,7 +249,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           </div>
         </section>
 
-        {/* (01) OVERVIEW */}
+        {/* (01) OVERVIEW & CASE STUDY */}
         <section className="sec" aria-labelledby="overview-heading">
           <div className="container-x sec-grid">
             <h2
@@ -258,9 +258,51 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
             >
               (01) overview
             </h2>
-            <p className="max-w-2xl text-[16px] leading-[1.7] text-[#ededed]/90">
-              {project.description}
-            </p>
+            <div className="min-w-0 space-y-8">
+              <p className="max-w-2xl text-[16px] leading-[1.7] text-[#ededed]/90">
+                {project.description}
+              </p>
+
+              <div className="grid grid-cols-1 gap-6 border-t border-white/[0.08] pt-6 md:grid-cols-2">
+                <div>
+                  <h3 className="font-mono text-xs lowercase text-[#8f8f8f]">
+                    problem
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#8f8f8f]">
+                    {project.caseStudy.challenge}
+                  </p>
+                </div>
+
+                <div>
+                  <h3 className="font-mono text-xs lowercase text-[#8f8f8f]">
+                    measured outcome
+                  </h3>
+                  <p className="mt-2.5 text-sm leading-relaxed text-[#ededed]">
+                    {project.caseStudy.outcome}
+                  </p>
+                </div>
+              </div>
+
+              <div className="border-t border-white/[0.08] pt-6">
+                <h3 className="font-mono text-xs lowercase text-[#8f8f8f]">
+                  engineering approach
+                </h3>
+                <ul className="mt-3 space-y-2.5">
+                  {project.caseStudy.approach.map((step, idx) => (
+                    <li
+                      key={idx}
+                      className="flex items-start gap-3 text-sm leading-relaxed text-[#8f8f8f]"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className="mt-2 h-1 w-1 shrink-0 rounded-full bg-[#34d399]"
+                      />
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         </section>
 
